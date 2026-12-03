@@ -107,6 +107,8 @@ const StepNav: React.FC<{
     const StepLabel = getTranslation(item.label, i18n)
     const title = typeof StepLabel === 'string' ? StepLabel : undefined
     const isCurrent = item.isCurrent ?? isLast
+    // Long labels are cut off with an ellipsis, so expose the full text on hover
+    const title = typeof StepLabel === 'string' ? StepLabel : undefined
     const itemClassName = [
       `${baseClass}__item`,
       isLast ? `${baseClass}__last` : undefined,
