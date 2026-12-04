@@ -150,7 +150,13 @@ export type LexicalNodes_A61051A9 =
   | SerializedUploadNode<'media'>
   | SerializedQuoteNode<LexicalNodes_A61051A9>
   | SerializedRelationshipNode<
-      'posts' | 'payload-kv' | 'users' | 'payload-locked-documents' | 'payload-preferences' | 'payload-migrations'
+      | 'users'
+      | 'pages'
+      | 'posts'
+      | 'payload-kv'
+      | 'payload-locked-documents'
+      | 'payload-preferences'
+      | 'payload-migrations'
     >
   | SerializedAutoLinkNode<LexicalNodes_A61051A9, LexicalLinkFields>
   | SerializedLinkNode<LexicalNodes_A61051A9, LexicalLinkFields>
@@ -176,10 +182,11 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    users: User;
+    pages: Page;
     posts: Post;
     media: Media;
     'payload-kv': PayloadKv;
-    users: User;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -187,10 +194,11 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    users: UsersSelect<false> | UsersSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
-    users: UsersSelect<false> | UsersSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -240,29 +248,11 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "posts".
- */
-export interface Post {
-  id: string;
-  title?: string | null;
-  content?: LexicalRichText<LexicalNodes_A61051A9> | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: string;
+  role?: ('admin' | 'viewer') | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -297,6 +287,877 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: string;
+  title: string;
+  layout?:
+    | (
+        | Section0
+        | Section1
+        | Section2
+        | Section3
+        | Section4
+        | Section5
+        | Section6
+        | Section7
+        | Section8
+        | Section9
+        | Section10
+        | Section11
+        | Section12
+        | Section13
+        | Section14
+        | Section15
+        | Section16
+        | Section17
+        | Section18
+        | Section19
+      )[]
+    | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section0".
+ */
+export interface Section0 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-0';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Shared0".
+ */
+export interface Shared0 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'shared-0';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Shared1".
+ */
+export interface Shared1 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'shared-1';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Shared2".
+ */
+export interface Shared2 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'shared-2';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Shared3".
+ */
+export interface Shared3 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'shared-3';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Shared4".
+ */
+export interface Shared4 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'shared-4';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Shared5".
+ */
+export interface Shared5 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'shared-5';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Shared6".
+ */
+export interface Shared6 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'shared-6';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Shared7".
+ */
+export interface Shared7 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'shared-7';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Shared8".
+ */
+export interface Shared8 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'shared-8';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Shared9".
+ */
+export interface Shared9 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'shared-9';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section1".
+ */
+export interface Section1 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-1';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section2".
+ */
+export interface Section2 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-2';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section3".
+ */
+export interface Section3 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-3';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section4".
+ */
+export interface Section4 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-4';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section5".
+ */
+export interface Section5 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-5';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section6".
+ */
+export interface Section6 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-6';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section7".
+ */
+export interface Section7 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-7';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section8".
+ */
+export interface Section8 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-8';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section9".
+ */
+export interface Section9 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-9';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section10".
+ */
+export interface Section10 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-10';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section11".
+ */
+export interface Section11 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-11';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section12".
+ */
+export interface Section12 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-12';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section13".
+ */
+export interface Section13 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-13';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section14".
+ */
+export interface Section14 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-14';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section15".
+ */
+export interface Section15 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-15';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section16".
+ */
+export interface Section16 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-16';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section17".
+ */
+export interface Section17 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-17';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section18".
+ */
+export interface Section18 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-18';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Section19".
+ */
+export interface Section19 {
+  title?: string | null;
+  subtitle?: string | null;
+  body?: string | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  items?:
+    | {
+        label?: string | null;
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  content?:
+    (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  aside?: (Shared0 | Shared1 | Shared2 | Shared3 | Shared4 | Shared5 | Shared6 | Shared7 | Shared8 | Shared9)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section-19';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: string;
+  title?: string | null;
+  content?: LexicalRichText<LexicalNodes_A61051A9> | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -397,16 +1258,20 @@ export interface PayloadLockedDocument {
   id: string;
   document?:
     | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: string | Page;
+      } | null)
+    | ({
         relationTo: 'posts';
         value: string | Post;
       } | null)
     | ({
         relationTo: 'media';
         value: string | Media;
-      } | null)
-    | ({
-        relationTo: 'users';
-        value: string | User;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -471,6 +1336,10292 @@ export interface PayloadLlmInstruction {
   } | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  role?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+        refreshCount?: T;
+        refreshedAt?: T;
+        label?: T;
+        type?: T;
+        metadata?: T;
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  layout?:
+    | T
+    | {
+        'section-0'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-1'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-2'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-3'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-4'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-5'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-6'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-7'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-8'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-9'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-10'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-11'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-12'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-13'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-14'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-15'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-16'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-17'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-18'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'section-19'?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              body?: T;
+              align?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              items?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              content?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              aside?:
+                | T
+                | {
+                    'shared-0'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-1'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-2'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-3'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-4'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-5'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-6'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-7'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-8'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    'shared-9'?:
+                      | T
+                      | {
+                          title?: T;
+                          subtitle?: T;
+                          body?: T;
+                          align?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                url?: T;
+                                newTab?: T;
+                              };
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+      };
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -568,36 +11719,6 @@ export interface MediaSelect<T extends boolean = true> {
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
- */
-export interface UsersSelect<T extends boolean = true> {
-  createdBy?: T;
-  updatedBy?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-        refreshCount?: T;
-        refreshedAt?: T;
-        label?: T;
-        type?: T;
-        metadata?: T;
-      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -704,7 +11825,7 @@ export interface CollectionsWidget {
 export interface CollectionQueryWidget {
   data?: {
     title?: string | null;
-    relatedCollection: 'posts' | 'media' | 'users';
+    relatedCollection: 'users' | 'pages' | 'posts' | 'media';
     where?:
       | {
           [k: string]: unknown;
@@ -726,7 +11847,7 @@ export interface CollectionQueryWidget {
  */
 export interface ActivityWidget {
   data?: {
-    excludedCollections?: ('posts' | 'media' | 'users')[] | null;
+    excludedCollections?: ('users' | 'pages' | 'posts' | 'media')[] | null;
   };
   width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
 }
