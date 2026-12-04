@@ -118,6 +118,12 @@ export const Pages: CollectionConfig = {
       type: 'textarea',
     },
     createTagField({ hasMany: true, relationTo: tagsSlug }),
+    // Declared by hand without `hasMany`, so it holds one category
+    {
+      name: '_h_categories',
+      type: 'relationship',
+      relationTo: categoriesSlug,
+    },
   ],
   versions: false,
 }

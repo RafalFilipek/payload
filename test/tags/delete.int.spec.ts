@@ -63,6 +63,63 @@ test.suite('Deleting a tag', { config: './config.ts' }, () => {
     expect(updatedPost._h_categories).toBeNull()
   })
 
+  test('should remove every deleted tag from the versions of a document when tags are deleted together', async ({
+    payload,
+  }) => {
+    const tags = await Promise.all(
+      ['Tag A', 'Tag B', 'Tag C'].map((name) =>
+        payload.create({ collection: tagsSlug, data: { name }, overrideAccess: true }),
+      ),
+    )
+    const [tagA, tagB, tagC] = tags
+    const post = await payload.create({
+      collection: draftPostsSlug,
+      data: { _h_tags: tags.map(({ id }) => id), _status: 'published', title: 'Post' },
+      overrideAccess: true,
+    })
+
+    await payload.delete({
+      collection: tagsSlug,
+      overrideAccess: true,
+      where: { id: { in: [tagA!.id, tagB!.id] } },
+    })
+
+    const { docs: versions } = await payload.findVersions({
+      collection: draftPostsSlug,
+      depth: 0,
+      overrideAccess: true,
+      where: { parent: { equals: post.id } },
+    })
+
+    expect(versions.map(({ version }) => version._h_tags)).toEqual(versions.map(() => [tagC!.id]))
+  })
+
+  test('should clear a category field declared without hasMany when the category is deleted', async ({
+    payload,
+  }) => {
+    const category = await payload.create({
+      collection: categoriesSlug,
+      data: { name: 'Category of a page' },
+      overrideAccess: true,
+    })
+    const page = await payload.create({
+      collection: 'pages',
+      data: { _h_categories: category.id, title: 'Page' },
+      overrideAccess: true,
+    })
+
+    await payload.delete({ collection: categoriesSlug, id: category.id, overrideAccess: true })
+
+    const updatedPage = await payload.findByID({
+      collection: 'pages',
+      depth: 0,
+      id: page.id,
+      overrideAccess: true,
+    })
+
+    expect(updatedPage._h_categories).toBeNull()
+  })
+
   test('should not publish a pending draft when a tag of the document is deleted', async ({
     payload,
   }) => {

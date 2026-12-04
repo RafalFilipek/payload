@@ -60,7 +60,6 @@ export const resolveHierarchyCollections = (config: Config): void => {
     const isParentFieldNameOverridden = parentFieldName !== defaultFieldName
     const collectionSpecific = hierarchyConfig.collectionSpecific
     const typeFieldName = collectionSpecific ? collectionSpecific.fieldName : undefined
-    const allowHasMany = hierarchyConfig.allowHasMany ?? true
 
     // Build relatedCollections by scanning all collections for hierarchy fields
     const sanitizedRelatedCollections: Record<string, SanitizedHierarchyRelatedCollection> = {}
@@ -107,7 +106,8 @@ export const resolveHierarchyCollections = (config: Config): void => {
         continue
       }
 
-      const fieldHasMany = hierarchyField.hasMany ?? allowHasMany
+      // A relationship field without `hasMany` holds one item, whatever `allowHasMany` says
+      const fieldHasMany = hierarchyField.hasMany === true
 
       // If collectionSpecific, inject validation to check hierarchy allows this collection type
       if (collectionSpecific) {

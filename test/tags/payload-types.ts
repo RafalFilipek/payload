@@ -273,6 +273,7 @@ export interface Page {
   title: string;
   content?: string | null;
   _h_tags?: (string | Tag)[] | null;
+  _h_categories?: (string | null) | Category;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -487,6 +488,7 @@ export interface PagesSelect<T extends boolean = true> {
   title?: T;
   content?: T;
   _h_tags?: T;
+  _h_categories?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
