@@ -46,7 +46,6 @@ export function HierarchyListView(props: ListViewClientProps) {
     hasCreatePermission: hasCreatePermissionFromProps,
     hierarchyData,
     HierarchyIcon,
-    HierarchySmallIcon,
     viewType,
   } = props
 
@@ -124,7 +123,7 @@ export function HierarchyListView(props: ListViewClientProps) {
       const newUrl = `${window.location.pathname}${queryString}`
 
       if (window.location.search !== queryString) {
-        startRouteTransition(() => router.replace(newUrl))
+        void startRouteTransition(() => router.replace(newUrl))
       }
     },
     [router, searchParams, startRouteTransition],
@@ -291,7 +290,7 @@ export function HierarchyListView(props: ListViewClientProps) {
       const newUrl = `${window.location.pathname}${queryString}`
 
       if (window.location.search !== queryString) {
-        startRouteTransition(() => router.replace(newUrl))
+        void startRouteTransition(() => router.replace(newUrl))
       }
     },
     [router, searchParams, startRouteTransition, typeOptions.length],
@@ -404,7 +403,7 @@ export function HierarchyListView(props: ListViewClientProps) {
               collections={collections}
               collectionSlug={collectionSlug}
               hasCreatePermission={hasCreatePermission}
-              HierarchyIcon={HierarchySmallIcon ?? HierarchyIcon}
+              HierarchyIcon={HierarchyIcon}
               hierarchyLabel={collectionLabel}
               key={`${collectionSlug}-${parentId}-${searchFromURL}-${JSON.stringify(baseFilter)}-${filteredChildrenData?.totalDocs}-${Object.entries(
                 hierarchyData?.relatedDocumentsByCollection || {},

@@ -86,6 +86,8 @@
 
   .doc-controls__controls-wrapper {
     display: flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     align-items: center;
     margin: 0;
     gap: var(--spacer-2);
@@ -94,6 +96,8 @@
 
   .doc-controls__controls {
     display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
     align-items: center;
     margin: 0;
     gap: var(--spacer-2);
@@ -112,17 +116,6 @@
 
   .doc-controls__popup {
     position: relative;
-  }
-
-  .doc-controls__popup-button {
-    padding-inline: 0;
-  }
-
-  .doc-controls__popup-button.popup-button--active,
-  .doc-controls__popup-button.popup-button--active:hover,
-  .doc-controls__popup-button.popup-button--active:active {
-    background: var(--color-bg-selected);
-    color: var(--color-icon-selected);
   }
 
   .doc-controls .popup__trigger-wrap {

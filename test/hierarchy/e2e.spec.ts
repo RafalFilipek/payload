@@ -107,6 +107,17 @@ test.describe('Hierarchy Sidebar', () => {
     }
   })
 
+  test('should show root hierarchy items when the parent parameter is empty', async () => {
+    const divisionsURL = new AdminUrlUtil(serverURL, 'divisions')
+
+    await page.goto(`${divisionsURL.list}?parent=&view=hierarchy`)
+
+    const table = page.getByRole('table')
+
+    await expect(table.getByRole('link', { name: 'Alpha Division', exact: true })).toBeVisible()
+    await expect(table.getByRole('link', { name: 'Alpha Child 1', exact: true })).toHaveCount(0)
+  })
+
   test.describe('Document layouts', () => {
     test.afterEach(async () => {
       await page.goto(organizationsURL.hierarchy)
@@ -357,6 +368,13 @@ test.describe('Hierarchy Sidebar', () => {
 
       // Should show Acme Corp from seed data
       await expect(tree.getByText('Acme Corp')).toBeVisible()
+      const icon = tree
+        .getByRole('treeitem', { name: /Acme Corp/ })
+        .locator('.colored-diagram-icon svg')
+        .first()
+      await expect(icon).toHaveAttribute('width', '16')
+      await expect(icon).toHaveAttribute('aria-hidden', 'true')
+      await expect(icon.locator('path')).toHaveCSS('fill', 'rgb(0, 191, 255)')
     })
 
     test('should expand nodes to show children', async () => {
@@ -932,7 +950,7 @@ test.describe('Hierarchy Sidebar', () => {
         await page.getByRole('menuitem', { name: 'Organization', exact: true }).click()
 
         const drawer = page.locator('#hierarchy-create-folders')
-        const titleInput = drawer.locator('#field-title')
+        const titleInput = drawer.locator('input[name="title"]')
 
         await expect(drawer).toBeVisible()
         await titleInput.fill(organizationTitle)
@@ -1066,7 +1084,7 @@ test.describe('Hierarchy Sidebar', () => {
 
       const selectedFolderRow = page.locator('tr', { hasText: 'Orgs and Products' })
 
-      await selectedFolderRow.getByRole('checkbox').click()
+      await selectedFolderRow.getByRole('checkbox').check()
       await page.getByRole('button', { name: 'Move', exact: true }).click()
 
       const modal = page.locator('.hierarchy-modal')
@@ -1095,7 +1113,13 @@ test.describe('Hierarchy Sidebar', () => {
       await expect(productsFolder).toHaveAttribute('aria-disabled', 'true')
       await expect(selectedFolder).toHaveAttribute('aria-disabled', 'true')
 
-      await organizationsFolder.press('Enter')
+      await organizationsFolder.getByRole('checkbox').focus()
+      await expect(organizationsFolder.getByRole('checkbox')).not.toBeFocused()
+      const expand = organizationsFolder.getByRole('button', { name: 'Orgs Only', exact: true })
+
+      await expect(expand).toBeDisabled()
+      await expand.press('Enter')
+      await expect(expand).toHaveAttribute('aria-expanded', 'false')
       await expect(modal.locator('.hierarchy-column')).toHaveCount(1)
     })
 
@@ -1104,7 +1128,7 @@ test.describe('Hierarchy Sidebar', () => {
 
       const selectedFolderRow = page.locator('tr', { hasText: 'General' })
 
-      await selectedFolderRow.getByRole('checkbox').click()
+      await selectedFolderRow.getByRole('checkbox').check()
       await page.getByRole('button', { name: 'Move', exact: true }).click()
 
       const modal = page.locator('.hierarchy-modal')
@@ -1129,7 +1153,13 @@ test.describe('Hierarchy Sidebar', () => {
       await expect(organizationsAndProductsFolder).toHaveAttribute('aria-disabled', 'true')
       await expect(productsFolder).toHaveAttribute('aria-disabled', 'true')
 
-      await organizationsFolder.press('Enter')
+      await organizationsFolder.getByRole('checkbox').focus()
+      await expect(organizationsFolder.getByRole('checkbox')).not.toBeFocused()
+      const expand = organizationsFolder.getByRole('button', { name: 'Orgs Only', exact: true })
+
+      await expect(expand).toBeDisabled()
+      await expand.press('Enter')
+      await expect(expand).toHaveAttribute('aria-expanded', 'false')
       await expect(modal.locator('.hierarchy-column')).toHaveCount(1)
     })
 
@@ -1390,6 +1420,7 @@ test.describe('Hierarchy Sidebar', () => {
       // Wait for the button to be visible (it loads async after the document)
       const folderButton = page.getByRole('button', { name: childFolderName })
       await expect(folderButton).toBeVisible()
+      await expect(folderButton.locator('.colored-diagram-icon svg')).toHaveAttribute('width', '24')
       await folderButton.focus()
       await folderButton.press('Enter')
 
@@ -1408,6 +1439,10 @@ test.describe('Hierarchy Sidebar', () => {
       const footer = modal.locator('.dialog__footer')
 
       await expect(footer).toContainText(childFolderName)
+      await expect(footer.locator('.colored-diagram-icon svg').first()).toHaveAttribute(
+        'width',
+        '24',
+      )
       await expect(footer).toContainText('Select Folder')
       await expect(footer.getByRole('button', { name: 'Confirm' })).toBeDisabled()
 
@@ -1483,7 +1518,10 @@ test.describe('Hierarchy Sidebar', () => {
 
         const productRow = page.locator('tr', { hasText: productWithFolderName })
 
-        await productRow.locator('.hierarchy-cell__button').click()
+        const folderCell = productRow.locator('.hierarchy-cell__button')
+
+        await expect(folderCell.locator('.colored-diagram-icon svg')).toHaveAttribute('width', '24')
+        await folderCell.click()
 
         await expect(page.getByRole('menuitem', { name: 'Mover a...' })).toBeVisible()
         await expect(page.getByRole('menuitem', { name: 'Eliminar de Folder' })).toBeVisible()
@@ -1560,8 +1598,48 @@ test.describe('Hierarchy Sidebar', () => {
 
       await expect(modal.locator('.hierarchy-column')).toHaveCount(2)
 
-      await modal.locator('.hierarchy-column-item', { hasText: childFolderName }).first().click()
+      const expandButton = modal.getByRole('button', { name: childFolderName, exact: true })
 
+      const childFolderRow = expandButton.locator('..')
+      const rowBounds = await childFolderRow.evaluate((row) => ({
+        height: row.clientHeight,
+        width: row.clientWidth,
+      }))
+
+      await childFolderRow.click({ position: { x: rowBounds.width - 2, y: rowBounds.height / 2 } })
+      await expect(modal.locator('.hierarchy-column')).toHaveCount(3)
+      await expect(expandButton).toHaveAttribute('aria-expanded', 'true')
+
+      await expandButton.press('Space')
+      await expect(modal.locator('.hierarchy-column')).toHaveCount(2)
+      await expect(expandButton).toHaveAttribute('aria-expanded', 'false')
+      await expect(expandButton).toBeFocused()
+
+      const selectionControl = childFolderRow.getByRole('checkbox')
+
+      await modal.getByRole('checkbox', { name: parentFolderName, exact: true }).check()
+      await expect(selectionControl).not.toBeChecked()
+      await expandButton.press('Tab')
+      await expect(selectionControl).toBeFocused()
+      await selectionControl.press('Space')
+      await expect(selectionControl).toBeChecked()
+      await expect(expandButton).toHaveAttribute('aria-expanded', 'false')
+
+      await expandButton.press('Enter')
+      await expect(modal.locator('.hierarchy-column')).toHaveCount(3)
+      await expect(expandButton).toHaveAttribute('aria-expanded', 'true')
+
+      const parentExpandButton = modal.getByRole('button', { name: parentFolderName, exact: true })
+
+      await parentExpandButton.click()
+      await expect(modal.locator('.hierarchy-column')).toHaveCount(1)
+      await expect(parentExpandButton).toHaveAttribute('aria-expanded', 'false')
+
+      await parentExpandButton.click()
+      await expect(modal.locator('.hierarchy-column')).toHaveCount(2)
+      await expect(expandButton).toHaveAttribute('aria-expanded', 'false')
+
+      await expandButton.click()
       await expect(modal.locator('.hierarchy-column')).toHaveCount(3)
 
       await modal.getByRole('button', { name: 'Close' }).click()
