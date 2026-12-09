@@ -177,7 +177,13 @@ export const getFieldToJSONSchema: (args: {
           variant,
         })
         siblingSuffix = nodeUnionName
-        namedUnions.push({ name: nodeUnionName, interfaceName, variant })
+        // Every field of the same editor resolves to the same entry. Registering it once keeps the
+        // alias lookup above linear in the number of named editors, not in the number of fields.
+        if (
+          !namedUnions.some((union) => union.name === nodeUnionName && union.variant === variant)
+        ) {
+          namedUnions.push({ name: nodeUnionName, interfaceName, variant })
+        }
       }
     } else {
       const hashInput = JSON.stringify(
