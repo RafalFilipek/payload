@@ -158,6 +158,7 @@ export interface Config {
   collections: {
     categories: Category;
     posts: Post;
+    'draft-posts': DraftPost;
     pages: Page;
     media: Media;
     tags: Tag;
@@ -170,15 +171,16 @@ export interface Config {
   };
   collectionsJoins: {
     categories: {
-      _h_contents: 'categories' | 'posts';
+      _h_contents: 'categories' | 'posts' | 'draft-posts' | 'pages';
     };
     tags: {
-      _h_contents: 'tags' | 'posts' | 'pages' | 'media';
+      _h_contents: 'tags' | 'posts' | 'draft-posts' | 'pages' | 'media';
     };
   };
   collectionsSelect: {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
+    'draft-posts': DraftPostsSelect<false> | DraftPostsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -256,6 +258,14 @@ export interface Category {
       | {
           relationTo?: 'posts';
           value: string | Post;
+        }
+      | {
+          relationTo?: 'draft-posts';
+          value: string | DraftPost;
+        }
+      | {
+          relationTo?: 'pages';
+          value: string | Page;
         }
     )[];
     hasNextPage?: boolean;
@@ -356,6 +366,10 @@ export interface Tag {
           value: string | Post;
         }
       | {
+          relationTo?: 'draft-posts';
+          value: string | DraftPost;
+        }
+      | {
           relationTo?: 'pages';
           value: string | Page;
         }
@@ -370,6 +384,27 @@ export interface Tag {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "draft-posts".
+ */
+export interface DraftPost {
+  id: string;
+  title: string;
+  _h_categories?: (string | null) | Category;
+  _h_tags?: (string | Tag)[] | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
 export interface Page {
@@ -377,6 +412,7 @@ export interface Page {
   title: string;
   content?: string | null;
   _h_tags?: (string | Tag)[] | null;
+  _h_categories?: (string | null) | Category;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -459,6 +495,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'posts';
         value: string | Post;
+      } | null)
+    | ({
+        relationTo: 'draft-posts';
+        value: string | DraftPost;
       } | null)
     | ({
         relationTo: 'pages';
@@ -571,12 +611,27 @@ export interface PostsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "draft-posts_select".
+ */
+export interface DraftPostsSelect<T extends boolean = true> {
+  title?: T;
+  _h_categories?: T;
+  _h_tags?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
   content?: T;
   _h_tags?: T;
+  _h_categories?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
@@ -746,7 +801,7 @@ export interface CollectionsWidget {
 export interface CollectionQueryWidget {
   data?: {
     title?: string | null;
-    relatedCollection: 'categories' | 'posts' | 'pages' | 'media' | 'tags' | 'users';
+    relatedCollection: 'categories' | 'posts' | 'draft-posts' | 'pages' | 'media' | 'tags' | 'users';
     where?:
       | {
           [k: string]: unknown;
@@ -768,7 +823,7 @@ export interface CollectionQueryWidget {
  */
 export interface ActivityWidget {
   data?: {
-    excludedCollections?: ('categories' | 'posts' | 'pages' | 'media' | 'tags' | 'users')[] | null;
+    excludedCollections?: ('categories' | 'posts' | 'draft-posts' | 'pages' | 'media' | 'tags' | 'users')[] | null;
   };
   width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
 }
