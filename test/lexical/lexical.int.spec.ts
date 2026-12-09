@@ -2697,6 +2697,33 @@ test.describe('Lexical editor interfaceName', () => {
     expect(jsonSchema.$defs!.PageNodes).toHaveProperty('oneOf')
   })
 
+  test('generates types for many fields of several named editors', { timeout: 20_000 }, () => {
+    const postEditor = lexicalEditor({ interfaceName: 'PostNodes' })
+    const pageEditor = lexicalEditor({ interfaceName: 'PageNodes' })
+    const noteEditor = lexicalEditor({
+      features: ({ defaultFeatures }) => defaultFeatures.filter(({ key }) => key !== 'link'),
+      interfaceName: 'NoteNodes',
+    })
+    const fieldsOf = ({ editor, name }: { editor: typeof postEditor; name: string }) =>
+      Array.from({ length: 300 }, (_, index) => ({
+        name: `${name}${index}`,
+        type: 'richText',
+        editor,
+      }))
+
+    const jsonSchema = generateSchema({
+      fields: [
+        ...fieldsOf({ name: 'post', editor: postEditor }),
+        ...fieldsOf({ name: 'page', editor: pageEditor }),
+        ...fieldsOf({ name: 'note', editor: noteEditor }),
+      ],
+    })
+
+    const definitions = jsonSchema.$defs!
+    expect(definitions.PageNodes).toEqual({ $ref: '#/$defs/PostNodes', tsType: 'PostNodes' })
+    expect(definitions.NoteNodes).toHaveProperty('oneOf')
+  })
+
   test('generates the alias as a TypeScript type alias', async () => {
     const sanitizedConfig = sanitizeConfig({
       collections: [
