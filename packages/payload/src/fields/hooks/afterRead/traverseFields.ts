@@ -12,6 +12,7 @@ import type { Field, TabAsField } from '../../config/types.js'
 
 import { SYNC } from '../drive.js'
 import { promise } from './promise.js'
+import { FULL, IF_MISSING, readPlan } from './readPlan.js'
 
 type Args = {
   /**
@@ -92,7 +93,7 @@ export const traverseFields = ({
   triggerAccessControl = true,
   triggerHooks = true,
 }: Args): void => {
-  fields.forEach((field, fieldIndex) => {
+  const visit = (field: Field | TabAsField, fieldIndex: number): void => {
     const result = promise({
       blockData,
       collection,
@@ -130,5 +131,17 @@ export const traverseFields = ({
     if (result !== SYNC) {
       fieldPromises.push(result)
     }
-  })
+  }
+  // Digit: with a select every field may have to be stripped, and with locale `all` values are kept
+  // per locale, so all fields are visited; otherwise only the read plan (readPlan.ts).
+  if (select || locale === 'all') {
+    fields.forEach(visit)
+    return
+  }
+  for (const [field, index, kind] of readPlan(fields, req.payload.config)) {
+    const value = 'name' in field && field.name ? siblingDoc[field.name] : undefined
+    if (kind === FULL || (kind === IF_MISSING ? value === undefined : value != null)) {
+      visit(field, index)
+    }
+  }
 }
