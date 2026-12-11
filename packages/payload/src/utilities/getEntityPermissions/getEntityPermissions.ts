@@ -16,7 +16,13 @@ import { getAccessOperationRequest } from '../getAccessOperationRequest.js'
 import { entityDocExists } from './entityDocExists.js'
 import { createBlockPermissionCache, populateFieldPermissions } from './populateFieldPermissions.js'
 
-type WhereQueryCache = { result: Promise<boolean>; where: Where }[]
+export type WhereQueryCache = {
+  id?: DefaultDocumentIDType
+  result: Promise<boolean>
+  slug: string
+  versions: boolean
+  where: Where
+}[]
 
 export type BlockReferencesPermissions = Record<
   BlockSlug,
@@ -42,6 +48,10 @@ type Args<TEntityType extends 'collection' | 'global'> = {
    */
   operations: AllOperations[]
   req: PayloadRequest
+  /** Digit: return after the top-level answers, without the field tree. */
+  topLevelOnly?: boolean
+  /** Digit: shared between several checks of the same document. */
+  whereQueryCache?: WhereQueryCache
 } & (
   | {
       fetchData: false
@@ -88,7 +98,7 @@ const topLevelGlobalPermissions = ['read', 'readVersions', 'update', 'validate']
 export async function getEntityPermissions<TEntityType extends 'collection' | 'global'>(
   args: Args<TEntityType>,
 ): Promise<ReturnType<TEntityType>> {
-  const { id, data: _data, entity, entityType, fetchData, operations, req } = args
+  const { id, data: _data, entity, entityType, fetchData, operations, req, topLevelOnly } = args
   const { locale: _locale, user } = req
 
   const locale = _locale ? _locale : undefined
@@ -190,7 +200,8 @@ export async function getEntityPermissions<TEntityType extends 'collection' | 'g
   )
 
   // Phase 2: Process where queries with cache and resolve in parallel
-  const whereQueryCache: WhereQueryCache = []
+  // Digit: the caller may share the cache between several checks of the same document.
+  const whereQueryCache: WhereQueryCache = args.whereQueryCache ?? []
   const wherePromises: Promise<void>[] = []
 
   for (const { operation, result: accessResult } of resolvedAccessResults) {
@@ -215,6 +226,11 @@ export async function getEntityPermissions<TEntityType extends 'collection' | 'g
 
   // Await all where query DB calls in parallel
   await Promise.all(wherePromises)
+
+  // Digit: a caller that reads only the top-level answer skips the field tree.
+  if (topLevelOnly) {
+    return entityPermissions as ReturnType<TEntityType>
+  }
 
   populateFieldPermissions({
     id,
@@ -282,11 +298,22 @@ const processWhereQuery = ({
 }): void => {
   if (fetchData) {
     // Check cache for identical where query using deep comparison
-    let cached = whereQueryCache.find((entry) => isDeepStrictEqual(entry.where, accessResult))
+    // Digit: `readVersions` counts versions, every other operation the document itself, so the
+    // two never share an answer; a shared cache also keys on the document.
+    const versions = operation === 'readVersions'
+    let cached = whereQueryCache.find(
+      (entry) =>
+        entry.versions === versions &&
+        entry.id === id &&
+        entry.slug === slug &&
+        isDeepStrictEqual(entry.where, accessResult),
+    )
 
     if (!cached) {
       // Cache miss - start DB query (don't await)
       cached = {
+        id,
+        slug,
         result: entityDocExists({
           id,
           slug,
@@ -296,6 +323,7 @@ const processWhereQuery = ({
           req,
           where: accessResult,
         }),
+        versions,
         where: accessResult,
       }
       whereQueryCache.push(cached)

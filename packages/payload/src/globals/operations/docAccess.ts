@@ -1,5 +1,6 @@
 import type { SanitizedGlobalPermission } from '../../auth/index.js'
 import type { AllOperations, JsonObject, PayloadRequest } from '../../types/index.js'
+import type { WhereQueryCache } from '../../utilities/getEntityPermissions/getEntityPermissions.js'
 import type { SanitizedGlobalConfig } from '../config/types.js'
 
 import { getEntityPermissions } from '../../utilities/getEntityPermissions/getEntityPermissions.js'
@@ -11,15 +12,24 @@ type Arguments = {
    */
   data?: JsonObject
   globalConfig: SanitizedGlobalConfig
+  /** Digit: check only these operations (a caller that reads one answer). */
+  operations?: AllOperations[]
   req: PayloadRequest
+  /** Digit: skip the field tree; the caller reads only the top-level answer. */
+  topLevelOnly?: boolean
+  /** Digit: shared by several checks of one document (getDocumentPermissions). */
+  whereQueryCache?: WhereQueryCache
 }
 
 export const docAccessOperation = async (args: Arguments): Promise<SanitizedGlobalPermission> => {
-  const { data, globalConfig, req } = args
+  const { data, globalConfig, operations, req, topLevelOnly, whereQueryCache } = args
 
-  const globalOperations: AllOperations[] = ['read', 'update', 'validate']
+  // Digit: as in collections/operations/docAccess.ts, one answer without field permissions.
+  const globalOperations: AllOperations[] = operations
+    ? [...operations]
+    : ['read', 'update', 'validate']
 
-  if (globalConfig.versions) {
+  if (!operations && globalConfig.versions) {
     globalOperations.push('readVersions')
   }
 
@@ -32,6 +42,8 @@ export const docAccessOperation = async (args: Arguments): Promise<SanitizedGlob
     fetchData: true,
     operations: globalOperations,
     req,
+    topLevelOnly,
+    whereQueryCache,
   })
 
   const sanitizedPermissions = sanitizePermissions({

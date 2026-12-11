@@ -31,6 +31,11 @@ export const getDocumentPermissions = async (args: {
   const { id, collectionConfig, data = {}, globalConfig, req } = args
 
   let docPermissions: SanitizedDocumentPermissions
+  // Digit: one full permission tree (with fields) per document; "may publish", "may move to trash" and
+  // "may delete" read one top-level answer each, so they ask for that operation alone, and all four
+  // share the existence query of an access rule that returned a `where`.
+  const whereQueryCache: NonNullable<Parameters<typeof docAccessOperation>[0]['whereQueryCache']> =
+    []
   let hasPublishPermission = false
   let hasTrashPermission = false
   let hasDeletePermission = false
@@ -47,6 +52,7 @@ export const getDocumentPermissions = async (args: {
           _status: 'draft',
         },
         req,
+        whereQueryCache,
       })
 
       if (hasDraftsEnabled(collectionConfig)) {
@@ -60,7 +66,10 @@ export const getDocumentPermissions = async (args: {
               ...data,
               _status: 'published',
             },
+            operations: ['update'],
             req,
+            topLevelOnly: true,
+            whereQueryCache,
           })
         ).update
       }
@@ -78,7 +87,10 @@ export const getDocumentPermissions = async (args: {
               ...data,
               deletedAt: new Date().toISOString(),
             },
+            operations: ['delete'],
             req,
+            topLevelOnly: true,
+            whereQueryCache,
           }),
           docAccessOperation({
             id,
@@ -86,7 +98,10 @@ export const getDocumentPermissions = async (args: {
               config: collectionConfig,
             },
             data: dataWithoutDeletedAt,
+            operations: ['delete'],
             req,
+            topLevelOnly: true,
+            whereQueryCache,
           }),
         ])
 
@@ -111,6 +126,7 @@ export const getDocumentPermissions = async (args: {
         },
         globalConfig,
         req,
+        whereQueryCache,
       })
 
       if (hasDraftsEnabled(globalConfig)) {
@@ -121,7 +137,10 @@ export const getDocumentPermissions = async (args: {
               _status: 'published',
             },
             globalConfig,
+            operations: ['update'],
             req,
+            topLevelOnly: true,
+            whereQueryCache,
           })
         ).update
       }
