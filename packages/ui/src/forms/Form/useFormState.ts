@@ -822,6 +822,10 @@ export const useFormState = ({
   // rows from the form's data exactly as on opening the document; a row whose entries changed meanwhile (a save's
   // answer) or that moved is asked for again.
   const wakingRef = useRef(new Map<string, Promise<boolean>>())
+  // A row asked for again goes through the same request (a ref, as the callback cannot name itself).
+  const requestWakeRef = useRef<
+    ((path: string, rowIDs: string[], attempt: number) => Promise<boolean>) | null
+  >(null)
 
   const requestWake = useCallback(
     async (path: string, rowIDs: string[], attempt: number): Promise<boolean> => {
@@ -913,7 +917,7 @@ export const useFormState = ({
       }
 
       if (again.length > 0) {
-        return attempt < 3 ? requestWake(path, again, attempt + 1) : false
+        return attempt < 3 ? (requestWakeRef.current?.(path, again, attempt + 1) ?? false) : false
       }
 
       return true
@@ -938,7 +942,7 @@ export const useFormState = ({
         }
         const key = `${path}\u0000${row.id}`
         const pending = wakingRef.current.get(key)
-        if (pending) {
+        if (pending !== undefined) {
           waiting.push(pending)
         } else {
           rowIDs.push(row.id)
@@ -969,6 +973,7 @@ export const useFormState = ({
     [contextRef, requestWake],
   )
 
+  requestWakeRef.current = requestWake
   wakeRowsRef.current = wakeRows
 
   /** Wakes the dormant rows holding any of `fieldPaths` (errors of a save land on their fields). */

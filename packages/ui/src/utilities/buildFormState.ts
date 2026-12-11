@@ -147,7 +147,7 @@ export const buildFormState = async (
     Array.isArray(wakeRowsArg) &&
     wakeRowsArg.length > 0 &&
     wakeRowsArg.every(
-      (rowPath) => typeof rowPath === 'string' && /^[^.]+(\.[^.]+)*\.\d+$/.test(rowPath),
+      (rowPath) => typeof rowPath === 'string' && /^[^.]+(?:\.[^.]+)*\.\d+$/.test(rowPath),
     )
       ? wakeRowsArg
       : undefined
