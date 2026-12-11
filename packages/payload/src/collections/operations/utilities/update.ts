@@ -519,7 +519,20 @@ export const updateDocument = async <
     // Create version
     // /////////////////////////////////////
 
-    if (collectionConfig.versions) {
+    // Kiji: a collection may tell that this save holds nothing new for its versions (in Kiji the
+    // folder or the tags alone); then the latest version stays the latest.
+    const keepsLatestVersion = collectionConfig.custom?.digitKeepsLatestVersion
+    const savesVersion = !(
+      typeof keepsLatestVersion === 'function' &&
+      keepsLatestVersion({
+        collection: collectionConfig.slug,
+        next: resultWithLocales,
+        previous: docWithLocales,
+        req,
+      })
+    )
+
+    if (collectionConfig.versions && savesVersion) {
       resultWithLocales = await saveVersion({
         id,
         autosave,
