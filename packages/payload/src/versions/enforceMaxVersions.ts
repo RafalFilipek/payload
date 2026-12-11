@@ -43,6 +43,9 @@ export const enforceMaxVersions = async ({
         page: max + 1,
         pagination: false,
         req,
+        // Digit: only `updatedAt` of the oldest kept version is used; a full version is the
+        // whole document in every language.
+        select: { updatedAt: true },
         sort: '-updatedAt',
         where,
       })
@@ -55,6 +58,9 @@ export const enforceMaxVersions = async ({
         page: max + 1,
         pagination: false,
         req,
+        // Digit: only `updatedAt` of the oldest kept version is used; a full version is the
+        // whole document in every language.
+        select: { updatedAt: true },
         sort: '-updatedAt',
         where,
       })

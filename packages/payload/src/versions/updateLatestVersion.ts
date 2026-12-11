@@ -36,6 +36,9 @@ export async function updateLatestVersion<TData extends JsonObject>({
     limit: 1,
     pagination: false,
     req,
+    // Digit: the latest version is only checked (`shouldUpdate` reads `autosave`) and overwritten
+    // with `versionData`, which keeps its `createdAt`; its content is never used.
+    select: { autosave: true, createdAt: true, updatedAt: true } as const,
     sort: '-updatedAt',
   }
 
