@@ -78,8 +78,12 @@ export const init: Init = async function init(this: MongooseAdapter) {
         //
         // MongoDB refuses a 65th index on a collection and Payload then does not start, so these are added
         // only while the collection has room for them, most useful first (`addIndexWithinLimit`).
-        addIndexWithinLimit(versionSchema, { createdAt: -1, latest: 1, parent: 1, updatedAt: -1 })
-        addIndexWithinLimit(versionSchema, { createdAt: -1, parent: 1, updatedAt: -1 })
+        // The order of an index's keys is its meaning (equality first, then the sort), so these keys
+        // stay in this order.
+        // oxlint-disable-next-line perfectionist/sort-objects
+        addIndexWithinLimit(versionSchema, { parent: 1, latest: 1, updatedAt: -1, createdAt: -1 })
+        // oxlint-disable-next-line perfectionist/sort-objects
+        addIndexWithinLimit(versionSchema, { parent: 1, updatedAt: -1, createdAt: -1 })
         if (collection.versions.drafts) {
           const defaultSort =
             typeof collection.defaultSort === 'string' && collection.defaultSort !== ''
