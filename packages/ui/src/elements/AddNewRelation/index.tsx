@@ -2,7 +2,7 @@
 import type { ClientCollectionConfig } from 'payload'
 
 import { getTranslation } from '@payloadcms/translations'
-import { hasAutosaveEnabled } from 'payload/shared'
+import { hasAutosaveTimer } from 'payload/shared'
 import React, { Fragment, useCallback, useEffect, useState } from 'react'
 
 import type { DocumentDrawerContextType } from '../DocumentDrawer/Provider.js'
@@ -54,7 +54,7 @@ export const AddNewRelation: React.FC<Props> = ({
       // if autosave is enabled, the operation will be 'update'
       if (
         operation === 'create' ||
-        (operation === 'update' && hasAutosaveEnabled(collectionConfig))
+        (operation === 'update' && hasAutosaveTimer(collectionConfig))
       ) {
         // ensure the value is not already in the array
         let isNewValue = false

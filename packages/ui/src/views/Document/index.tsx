@@ -11,7 +11,7 @@ import type {
 } from 'payload'
 
 import { isolateObjectProperty, logError } from 'payload'
-import { formatAdminURL, hasAutosaveEnabled, hasDraftsEnabled } from 'payload/shared'
+import { formatAdminURL, hasAutosaveTimer, hasDraftsEnabled } from 'payload/shared'
 import React from 'react'
 
 import { DocumentHeader } from '../../elements/DocumentHeader/index.js'
@@ -347,7 +347,7 @@ export const renderDocument = async ({
    * Handle case where autoSave is enabled and the document is being created
    * => create document and redirect
    */
-  const shouldAutosave = hasSavePermission && hasAutosaveEnabled(collectionConfig || globalConfig)
+  const shouldAutosave = hasSavePermission && hasAutosaveTimer(collectionConfig || globalConfig)
 
   const validateDraftData =
     collectionConfig?.versions?.drafts && collectionConfig?.versions?.drafts?.validate

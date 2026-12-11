@@ -185,6 +185,7 @@ export {
   getAutosaveInterval,
   getVersionsMax,
   hasAutosaveEnabled,
+  hasAutosaveTimer,
   hasDraftsEnabled,
   hasDraftValidationEnabled,
   hasLocalizeStatusEnabled,

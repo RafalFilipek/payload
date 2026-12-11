@@ -3,7 +3,7 @@
 import type { PublishButtonClientProps } from 'payload'
 
 import { getTranslation } from '@payloadcms/translations'
-import { formatAdminURL, hasAutosaveEnabled, hasLocalizeStatusEnabled } from 'payload/shared'
+import { formatAdminURL, hasAutosaveTimer, hasLocalizeStatusEnabled } from 'payload/shared'
 import * as qs from 'qs-esm'
 import React, { useCallback, useState } from 'react'
 import { toast } from 'sonner'
@@ -95,7 +95,7 @@ export function PublishButton({
   const disabled = operation === 'update' && !modified
 
   // If autosave is enabled the modified will always be true so only conditionally check on modified state
-  const hasAutosave = hasAutosaveEnabled(entityConfig)
+  const hasAutosave = hasAutosaveTimer(entityConfig)
 
   const saveDraft = useCallback(async () => {
     if (disabled) {

@@ -53,6 +53,27 @@ export const hasAutosaveEnabled = (
 }
 
 /**
+ * Kiji: whether the admin panel saves the form by itself while it is edited. `drafts.autosave` with
+ * `interval: false` keeps autosave versions without the timer: the panel then behaves as without
+ * autosave and the project decides when to save with `autosave: true`.
+ */
+export const hasAutosaveTimer = (
+  config: EntityConfig,
+): config is {
+  versions: {
+    drafts: { autosave: Autosave | false }
+  }
+} & EntityConfig => {
+  return (
+    hasAutosaveEnabled(config) &&
+    !(
+      typeof config.versions.drafts.autosave === 'object' &&
+      config.versions.drafts.autosave.interval === false
+    )
+  )
+}
+
+/**
  * Check if an entity has validate drafts enabled
  */
 export const hasDraftValidationEnabled = (config: EntityConfig): boolean => {
@@ -109,7 +130,9 @@ export const getAutosaveInterval = (config: EntityConfig): number => {
     config.versions.drafts.autosave &&
     typeof config.versions.drafts.autosave === 'object'
   ) {
-    interval = config.versions.drafts.autosave.interval ?? versionDefaults.autosaveInterval
+    const configured = config.versions.drafts.autosave.interval
+    // Kiji: `false` means no timer (hasAutosaveTimer); the interval is then never used.
+    interval = typeof configured === 'number' ? configured : versionDefaults.autosaveInterval
   }
   return interval
 }

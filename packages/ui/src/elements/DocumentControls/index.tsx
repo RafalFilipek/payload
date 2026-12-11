@@ -10,7 +10,7 @@ import type {
 import { getTranslation } from '@payloadcms/translations'
 import {
   formatAdminURL,
-  hasAutosaveEnabled,
+  hasAutosaveTimer,
   hasDraftsEnabled,
   hasScheduledPublishEnabled,
 } from 'payload/shared'
@@ -214,8 +214,8 @@ export const DocumentControls: React.FC<DocumentControlsProps> = (props) => {
       (collectionConfig && id && (hasCreatePermission || hasDeletePermission)) ||
       (globalConfig && (globalHasDraftsEnabled || localization))),
   )
-  const collectionAutosaveEnabled = hasAutosaveEnabled(collectionConfig)
-  const globalAutosaveEnabled = hasAutosaveEnabled(globalConfig)
+  const collectionAutosaveEnabled = hasAutosaveTimer(collectionConfig)
+  const globalAutosaveEnabled = hasAutosaveTimer(globalConfig)
   const autosaveEnabled = collectionAutosaveEnabled || globalAutosaveEnabled
 
   const showSaveDraftButton =

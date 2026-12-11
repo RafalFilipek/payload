@@ -7,7 +7,7 @@ import { dequal } from 'dequal/lite'
 import {
   deepCopyObjectSimpleWithoutReactComponents,
   getDataFromFormState,
-  hasAutosaveEnabled,
+  hasAutosaveTimer,
 } from 'payload/shared'
 import React, { use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -374,7 +374,7 @@ export const useFormState = ({
             session.originalUpdatedAt &&
             current.operation === 'update' &&
             !document.isTrashed &&
-            !hasAutosaveEnabled(document.docConfig),
+            !hasAutosaveTimer(document.docConfig),
           )
 
           if (args.checkForStaleData) {

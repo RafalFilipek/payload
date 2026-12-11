@@ -1,7 +1,7 @@
 'use client'
 
 import { useModal } from '@faceless-ui/modal'
-import { hasAutosaveEnabled, hasScheduledPublishEnabled } from 'payload/shared'
+import { hasAutosaveTimer, hasScheduledPublishEnabled } from 'payload/shared'
 import React, { useMemo, useState } from 'react'
 
 import { useFormModified } from '../../forms/Form/context.js'
@@ -39,7 +39,7 @@ export const SchedulePublishButton: React.FC<{ disabled?: boolean }> = ({ disabl
   }, [collectionSlug, globalSlug, getEntityConfig])
 
   const scheduledPublishEnabled = hasScheduledPublishEnabled(entityConfig)
-  const hasAutosave = hasAutosaveEnabled(entityConfig)
+  const hasAutosave = hasAutosaveTimer(entityConfig)
 
   const canSchedulePublish = Boolean(
     scheduledPublishEnabled &&

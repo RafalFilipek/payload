@@ -3,7 +3,7 @@
 import type { User } from 'payload'
 
 import { getTranslation } from '@payloadcms/translations'
-import { hasAutosaveEnabled, hasDraftsEnabled } from 'payload/shared'
+import { hasAutosaveTimer, hasDraftsEnabled } from 'payload/shared'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useModal } from '../../../elements/Modal/index.js'
@@ -56,7 +56,7 @@ export const DocumentDrawerHeader: React.FC<{
 
   const collectionHasDraftsEnabled = hasDraftsEnabled(collectionConfig)
   const globalHasDraftsEnabled = hasDraftsEnabled(globalConfig)
-  const autosaveEnabled = hasAutosaveEnabled(collectionConfig) || hasAutosaveEnabled(globalConfig)
+  const autosaveEnabled = hasAutosaveTimer(collectionConfig) || hasAutosaveTimer(globalConfig)
 
   const unsavedDraftWithValidations =
     !id && collectionConfig?.versions?.drafts && collectionConfig.versions?.drafts.validate

@@ -2,7 +2,7 @@
 
 import { useModal } from '@faceless-ui/modal'
 import { getTranslation } from '@payloadcms/translations'
-import { hasAutosaveEnabled } from 'payload/shared'
+import { hasAutosaveTimer } from 'payload/shared'
 import React, { useState } from 'react'
 
 import type { Props as ButtonProps } from '../Button/types.js'
@@ -71,7 +71,7 @@ export function CreateDocumentButton({
   }
 
   const handleSave: DocumentDrawerContextProps['onSave'] = (args) => {
-    if (!hasAutosaveEnabled(args.collectionConfig)) {
+    if (!hasAutosaveTimer(args.collectionConfig)) {
       closeModal(drawerSlug)
     }
 
