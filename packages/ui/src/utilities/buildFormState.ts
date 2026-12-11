@@ -10,6 +10,7 @@ import type {
 import { canAccessAdmin, formatErrors, UnauthorizedError } from 'payload'
 import { getDataFromFormState, getSelectMode } from 'payload/shared'
 
+import { withDormantData, wokenRowsState } from '../forms/fieldSchemasToFormState/dormantRows.js'
 import { fieldSchemasToFormState } from '../forms/fieldSchemasToFormState/index.js'
 import { renderField } from '../forms/fieldSchemasToFormState/renderField.js'
 import { formStateChanges, unpackFormState } from '../forms/Form/packFormState.js'
@@ -110,6 +111,7 @@ export const buildFormState = async (
     docPermissions,
     docPreferences,
     documentFormState,
+    dormantRows,
     fieldsUnchanged,
     formState,
     globalSlug,
@@ -137,7 +139,18 @@ export const buildFormState = async (
     trackDependencies,
     updateLastEdited,
     user,
+    wakeRows: wakeRowsArg,
   } = args
+
+  // Digit: a wake (forms/fieldSchemasToFormState/dormantRows.ts) names the rows to build by their paths.
+  const wakeRows =
+    Array.isArray(wakeRowsArg) &&
+    wakeRowsArg.length > 0 &&
+    wakeRowsArg.every(
+      (rowPath) => typeof rowPath === 'string' && /^[^.]+(\.[^.]+)*\.\d+$/.test(rowPath),
+    )
+      ? wakeRowsArg
+      : undefined
 
   const selectMode = select ? getSelectMode(select) : undefined
 
@@ -219,7 +232,8 @@ export const buildFormState = async (
 
   // If there is form state but no data, deduce data from that form state, e.g. on initial load
   // Otherwise, use the incoming data as the source of truth, e.g. on subsequent saves
-  const data = incomingData || getDataFromFormState(formState, true)
+  // Digit: a dormant row arrives as its data (forms/fieldSchemasToFormState/dormantRows.ts).
+  const data = incomingData || withDormantData(getDataFromFormState(formState, true), formState)
 
   let documentData = undefined
 
@@ -297,7 +311,20 @@ export const buildFormState = async (
     select,
     selectMode,
     skipValidation,
+    // Digit: dormant rows (forms/fieldSchemasToFormState/dormantRows.ts). A collapsed row starts dormant where the
+    // caller asks (opening a document, a reset); a plain refresh keeps the browser's entries of a dormant row.
+    dormantRows: dormantRows === true && !formState,
+    savedData: Boolean(formState) && Boolean(incomingData),
+    skipDormantData:
+      Boolean(formState) && !incomingData && !renderAllFields && skipValidation === true,
+    wakeRows,
   })
+
+  if (wakeRows) {
+    return {
+      state: wokenRowsState(formStateResult, wakeRows),
+    }
+  }
 
   // Maintain form state of auth / upload fields
   if (collectionSlug && formState) {

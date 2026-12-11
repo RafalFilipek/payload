@@ -26,6 +26,13 @@ import { useTranslation } from '../../providers/Translation/index.js'
 import { abortAndIgnore } from '../../utilities/abortAndIgnore.js'
 import { changesFormData } from './changesFormData.js'
 import { useDocumentForm } from './context.js'
+import {
+  compactDormantRows,
+  dormantRowsAt,
+  dormantRowsToWake,
+  rowEntries,
+  sameEntries,
+} from './dormantRows.js'
 import { fieldReducer } from './fieldReducer.js'
 import { mergeServerFormState } from './mergeServerFormState.js'
 import { packFormState } from './packFormState.js'
@@ -161,14 +168,38 @@ export const useFormState = ({
   const requestQueueOptions = useMemo(() => ({ getSequence: getFormSequence }), [getFormSequence])
   const { queueTask, resetQueue } = useQueue(requestQueueOptions)
 
+  // Digit: wakes dormant rows (./dormantRows.ts); set below, once the form's server functions are known.
+  const wakeRowsRef = useRef<((path: string, rowIndexes: number[]) => Promise<boolean>) | null>(
+    null,
+  )
+
   const dispatchFieldsWithoutIncrementingFormSequence = useCallback<React.Dispatch<FieldAction>>(
     (action) => {
-      const newState = fieldReducer(formStateRef.current, action)
+      const stateBefore = formStateRef.current
+      const newState = fieldReducer(stateBefore, action)
 
       // A queued task can start before React commits the preceding task's state update.
       formStateRef.current = newState
       contextRef.current.fields = newState
       setFormState(newState)
+
+      // Digit: a dormant row the editor opens, or that an error lands in, gets its fields.
+      const opens = action.type === 'SET_ROW_COLLAPSED' || action.type === 'SET_ALL_ROWS_COLLAPSED'
+      if (
+        wakeRowsRef.current &&
+        newState !== stateBefore &&
+        (opens ||
+          action.type === 'ADD_SERVER_ERRORS' ||
+          action.type === 'MERGE_SERVER_STATE' ||
+          action.type === 'REPLACE_STATE')
+      ) {
+        for (const [path, rowIndexes] of dormantRowsToWake(
+          newState,
+          opens ? action.path : undefined,
+        )) {
+          void wakeRowsRef.current(path, rowIndexes)
+        }
+      }
     },
     [contextRef],
   )
@@ -367,10 +398,16 @@ export const useFormState = ({
         widgetSlug,
       }
 
+      // Digit: a reset of a document's form builds it as on opening, collapsed rows dormant (./dormantRows.ts).
+      if (isReset && isDocumentForm && !isNested) {
+        args.dormantRows = true
+      }
+
       // Digit: the request carries a packed copy, and a plain refresh asks for the changed fields only
       // (forms/Form/packFormState.ts); the merge below keeps every field the answer leaves out.
       if (formState) {
-        args.formState = packFormState(formState)
+        // Digit: a dormant row goes as its data, not as its entries (./dormantRows.ts).
+        args.formState = packFormState(compactDormantRows(formState, savedDocument))
         args.packedFormState = true
         args.changesOnly = isRefresh && !isNested
         args.trackDependencies = plainDocumentRefresh
@@ -780,6 +817,173 @@ export const useFormState = ({
     },
     [refreshFormState],
   )
+
+  // Digit: dormant rows (./dormantRows.ts, forms/fieldSchemasToFormState/dormantRows.ts). The server builds the
+  // rows from the form's data exactly as on opening the document; a row whose entries changed meanwhile (a save's
+  // answer) or that moved is asked for again.
+  const wakingRef = useRef(new Map<string, Promise<boolean>>())
+
+  const requestWake = useCallback(
+    async (path: string, rowIDs: string[], attempt: number): Promise<boolean> => {
+      const { document, getFormState, operation, props } = latestRef.current
+      const fields = contextRef.current.fields ?? {}
+      const rows = fields[path]?.rows ?? []
+      const rowIndexes = rowIDs
+        .map((rowID) => rows.findIndex((row) => row.id === rowID))
+        .filter((index) => index > -1 && rows[index].dormant === true)
+
+      if (rowIndexes.length === 0) {
+        return true
+      }
+
+      const sequence = formSequenceRef.current
+      const before = new Map(
+        rowIndexes.map((index) => [index, rowEntries(fields, `${path}.${index}.`)]),
+      )
+
+      const response = await getFormState({
+        id: document.id,
+        collectionSlug: document.collectionSlug,
+        data: getDataFromFormState(fields, true),
+        docPermissions: document.docPermissions,
+        docPreferences: await document.getDocPreferences?.(),
+        globalSlug: document.globalSlug,
+        operation,
+        readOnly: props.readOnly,
+        renderAllFields: true,
+        schemaPath: document.collectionSlug || document.globalSlug,
+        skipValidation: !contextRef.current.submitted,
+        wakeRows: rowIndexes.map((index) => `${path}.${index}`),
+      })
+
+      if (!response?.state) {
+        return false
+      }
+
+      const again: string[] = []
+
+      for (const index of rowIndexes) {
+        const rowID = rows[index].id
+        const now = contextRef.current.fields ?? {}
+        const prefix = `${path}.${index}.`
+
+        if (
+          now[path]?.rows?.[index]?.id !== rowID ||
+          now[path].rows[index].dormant !== true ||
+          !sameEntries(before.get(index), rowEntries(now, prefix))
+        ) {
+          if (now[path]?.rows?.some((row) => row.id === rowID && row.dormant === true)) {
+            again.push(rowID)
+          }
+          continue
+        }
+
+        dispatchFieldsWithoutIncrementingFormSequence({
+          type: 'WAKE_ROW',
+          path,
+          rowIndex: index,
+          state: Object.fromEntries(
+            Object.entries(response.state).filter(([key]) => key.startsWith(prefix)),
+          ),
+        })
+      }
+
+      // Errors of a failed save stay on the fields that now have their components.
+      if (submissionErrorsRef.current?.isCurrent()) {
+        dispatchFieldsWithoutIncrementingFormSequence({
+          type: 'ADD_SERVER_ERRORS',
+          errors: Object.entries(submissionErrorsRef.current.fields).flatMap(
+            ([errorPath, field]) =>
+              field.valid === false && errorPath.startsWith(`${path}.`)
+                ? [
+                    {
+                      message:
+                        field.errorMessage || latestRef.current.t('error:correctInvalidFields'),
+                      path: errorPath,
+                    },
+                  ]
+                : [],
+          ),
+        })
+      }
+
+      // The rows' conditions read the data as it was when they were asked for.
+      if (formSequenceRef.current !== sequence) {
+        queueFormStateRefresh({ force: true })
+      }
+
+      if (again.length > 0) {
+        return attempt < 3 ? requestWake(path, again, attempt + 1) : false
+      }
+
+      return true
+    },
+    [contextRef, dispatchFieldsWithoutIncrementingFormSequence, queueFormStateRefresh],
+  )
+
+  const wakeRows = useCallback(
+    (path: string, rowIndexes: number[]): Promise<boolean> => {
+      if (!latestRef.current.props.isDocumentForm) {
+        return Promise.resolve(false)
+      }
+
+      const rows = contextRef.current.fields?.[path]?.rows ?? []
+      const waiting: Promise<boolean>[] = []
+      const rowIDs: string[] = []
+
+      for (const index of rowIndexes) {
+        const row = rows[index]
+        if (row?.dormant !== true) {
+          continue
+        }
+        const key = `${path}\u0000${row.id}`
+        const pending = wakingRef.current.get(key)
+        if (pending) {
+          waiting.push(pending)
+        } else {
+          rowIDs.push(row.id)
+        }
+      }
+
+      if (rowIDs.length > 0) {
+        const request = requestWake(path, rowIDs, 0)
+          .catch((err) => {
+            console.error('Error building rows', err) // eslint-disable-line no-console
+            return false
+          })
+          .finally(() => {
+            for (const rowID of rowIDs) {
+              wakingRef.current.delete(`${path}\u0000${rowID}`)
+            }
+          })
+
+        for (const rowID of rowIDs) {
+          wakingRef.current.set(`${path}\u0000${rowID}`, request)
+        }
+
+        waiting.push(request)
+      }
+
+      return Promise.all(waiting).then((results) => results.every(Boolean))
+    },
+    [contextRef, requestWake],
+  )
+
+  wakeRowsRef.current = wakeRows
+
+  /** Wakes the dormant rows holding any of `fieldPaths` (errors of a save land on their fields). */
+  const wakeRowsAt = useCallback(
+    (fieldPaths: string[]): Promise<boolean> =>
+      Promise.all(
+        [...dormantRowsAt(contextRef.current.fields ?? {}, fieldPaths)].map(([path, rowIndexes]) =>
+          wakeRows(path, rowIndexes),
+        ),
+      ).then((results) => results.every(Boolean)),
+    [contextRef, wakeRows],
+  )
+
+  contextRef.current.wakeRows = wakeRows
+  contextRef.current.wakeRowsAt = wakeRowsAt
 
   const previousSelectRef = useRef<FormProps['select']>(undefined)
 

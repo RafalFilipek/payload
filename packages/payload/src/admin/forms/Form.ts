@@ -17,6 +17,12 @@ export type Row = {
   customComponents?: {
     RowLabel?: React.ReactNode
   }
+  /** Digit: the row holds only its data until the browser opens it (ui forms/fieldSchemasToFormState/dormantRows). */
+  dormant?: boolean
+  /** Digit: a dormant row's data, sent by the browser in place of its entries (ui forms/Form/dormantRows). */
+  dormantData?: Record<string, unknown>
+  /** Digit: the dormant row's data is the saved document's (ui forms/Form/dormantRows). */
+  dormantDataIsSaved?: boolean
   id: string
   isLoading?: boolean
   lastRenderedPath?: string
@@ -117,6 +123,8 @@ export type BuildFormStateArgs = {
    * provide the top-level form state.
    */
   documentFormState?: FormState
+  /** Digit: collapsed rows of a top-level list start dormant (ui forms/fieldSchemasToFormState/dormantRows). */
+  dormantRows?: boolean
   fallbackLocale?: false | TypedLocale
   /**
    * Digit: the browser knows no field's state can change (ui forms/Form/serverDependencies); answer only the
@@ -184,6 +192,8 @@ export type BuildFormStateArgs = {
   updateLastEdited?: boolean
   /** The authenticated user after read access for client-facing field components. */
   user?: PayloadRequest['user']
+  /** Digit: build only these rows (paths), for a dormant row the browser opens. */
+  wakeRows?: string[]
 } & (
   | {
       collectionSlug: string

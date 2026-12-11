@@ -27,6 +27,7 @@ import { ErrorPill } from '../../elements/ErrorPill/index.js'
 import { Pill } from '../../elements/Pill/index.js'
 import { RenderCustomComponent } from '../../elements/RenderCustomComponent/index.js'
 import { useForm, useFormSubmitted } from '../../forms/Form/context.js'
+import { whenAwake } from '../../forms/Form/dormantRows.js'
 import { extractRowsAndCollapsedIDs, toggleAllRows } from '../../forms/Form/rowHelpers.js'
 import { NullifyLocaleField } from '../../forms/NullifyField/index.js'
 import { RowLabel } from '../../forms/RowLabel/index.js'
@@ -238,27 +239,29 @@ const BlocksFieldComponent: React.FC<BlocksFieldClientProps> = (props) => {
   )
 
   const copyRow = useCallback(
-    (rowIndex: number) => {
-      const clipboardResult = clipboardCopy({
-        type,
-        blocks: clientBlocks,
-        getDataToCopy: () =>
-          reduceFormStateByPath({
-            formState: { ...getFields() },
-            path,
-            rowIndex,
-          }),
-        path,
-        rowIndex,
-        t,
-      })
+    // Digit: a copy carries the row's fields, so a dormant row is built first (forms/Form/dormantRows.ts).
+    (rowIndex: number) =>
+      whenAwake(getFields, path, [rowIndex], () => {
+        const clipboardResult = clipboardCopy({
+          type,
+          blocks: clientBlocks,
+          getDataToCopy: () =>
+            reduceFormStateByPath({
+              formState: { ...getFields() },
+              path,
+              rowIndex,
+            }),
+          path,
+          rowIndex,
+          t,
+        })
 
-      if (typeof clipboardResult === 'string') {
-        toast.error(clipboardResult)
-      } else {
-        toast.success(t('general:copied'))
-      }
-    },
+        if (typeof clipboardResult === 'string') {
+          toast.error(clipboardResult)
+        } else {
+          toast.success(t('general:copied'))
+        }
+      }),
     [clientBlocks, path, t, type, getFields],
   )
 

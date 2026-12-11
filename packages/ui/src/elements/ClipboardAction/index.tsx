@@ -7,6 +7,8 @@ import { toast } from 'sonner'
 
 import type { ClipboardCopyData, OnPasteFn } from './types.js'
 
+import { useForm } from '../../forms/Form/context.js'
+import { whenAwake } from '../../forms/Form/dormantRows.js'
 import { ClipboardIcon } from '../../icons/Clipboard/index.js'
 import { CopyIcon } from '../../icons/Copy/index.js'
 import { MoreIcon } from '../../icons/More/index.js'
@@ -56,19 +58,27 @@ export const ClipboardAction: FC<Props> = ({
 
   const classes = [`${baseClass}__popup`, className].filter(Boolean).join(' ')
 
-  const handleCopy = useCallback(() => {
-    const clipboardResult = clipboardCopy({
-      path,
-      t,
-      ...rest,
-    })
+  // Digit: a copy of the whole list carries its rows' fields, so dormant rows are built first
+  // (forms/Form/dormantRows.ts). `getFields` stays the same for a form's life.
+  const getFields = useForm()?.getFields
 
-    if (typeof clipboardResult === 'string') {
-      toast.error(clipboardResult)
-    } else {
-      toast.success(t('general:copied'))
-    }
-  }, [t, rest, path])
+  const handleCopy = useCallback(
+    () =>
+      whenAwake(isRow ? undefined : getFields, path, undefined, () => {
+        const clipboardResult = clipboardCopy({
+          path,
+          t,
+          ...rest,
+        })
+
+        if (typeof clipboardResult === 'string') {
+          toast.error(clipboardResult)
+        } else {
+          toast.success(t('general:copied'))
+        }
+      }),
+    [t, rest, path, isRow, getFields],
+  )
 
   const handlePaste = useCallback(() => {
     const clipboardResult = clipboardPaste(

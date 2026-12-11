@@ -34,6 +34,7 @@ import {
   SubmittedContext,
   SuccessfulSubmitCountContext,
 } from './context.js'
+import { registerForm } from './dormantRows.js'
 import { getSaveOptions } from './getSaveOptions.js'
 import { initContextState } from './initContextState.js'
 import { useFormState } from './useFormState.js'
@@ -319,6 +320,9 @@ export const Form: React.FC<FormProps> = (props) => {
 
   contextRef.current.submit = submit
   contextRef.current.getFields = getFields
+
+  // Digit: row actions that know only `getFields` find the form to wake its dormant rows (./dormantRows.ts).
+  registerForm(getFields, contextRef)
   contextRef.current.getField = getField
   contextRef.current.getData = getData
   contextRef.current.getSiblingData = getSiblingData

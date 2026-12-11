@@ -1,7 +1,21 @@
 'use client'
-import type { FormState } from 'payload'
+import type { FormState, Row } from 'payload'
 
 import { dequal } from 'dequal/lite' // lite: no need for Map and Set support
+
+// Digit: whether a row is dormant is the browser's (forms/fieldSchemasToFormState/dormantRows.ts): an answer
+// computed before the browser woke the row still calls it dormant.
+const keepDormant = (row: Row, currentRow: Row | undefined): Row => {
+  if (!currentRow) {
+    return row
+  }
+  if (currentRow.dormant === true) {
+    row.dormant = true
+  } else if ('dormant' in row) {
+    delete row.dormant
+  }
+  return row
+}
 
 type Args = {
   acceptValues?: boolean
@@ -122,14 +136,17 @@ export const mergeServerFormState = ({
         newState[path].rows = incomingField.rows.map((serverRow) => {
           const currentRow = currentRowsByID.get(serverRow.id)
 
-          return {
-            ...currentRow,
-            ...serverRow,
-            // A moved nested row may receive the server's collapse default for its new path.
-            ...(typeof currentRow?.collapsed === 'boolean'
-              ? { collapsed: currentRow.collapsed }
-              : {}),
-          }
+          return keepDormant(
+            {
+              ...currentRow,
+              ...serverRow,
+              // A moved nested row may receive the server's collapse default for its new path.
+              ...(typeof currentRow?.collapsed === 'boolean'
+                ? { collapsed: currentRow.collapsed }
+                : {}),
+            },
+            currentRow,
+          )
         })
       } else {
         // Match metadata to local rows by ID.
@@ -141,10 +158,13 @@ export const mergeServerFormState = ({
           )
 
           if (indexInCurrentState > -1) {
-            newState[path].rows[indexInCurrentState] = {
-              ...currentState[path].rows[indexInCurrentState],
-              ...row,
-            }
+            newState[path].rows[indexInCurrentState] = keepDormant(
+              {
+                ...currentState[path].rows[indexInCurrentState],
+                ...row,
+              },
+              currentState[path].rows[indexInCurrentState],
+            )
           } else if (row.addedByServer) {
             /**
              * Note: This is a known limitation of computed array and block rows

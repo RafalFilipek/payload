@@ -11,6 +11,7 @@ import {
 
 import type { FieldAction } from './types.js'
 
+import { isInDormantRow } from './dormantRows.js'
 import { mergeServerFormState } from './mergeServerFormState.js'
 import { flattenRows, separateRows } from './rows.js'
 
@@ -76,6 +77,12 @@ export function fieldReducer(state: FormState, action: FieldAction): FormState {
       const errorPaths: { fieldErrorPath: string; parentPath: string }[] = []
 
       action.errors.forEach(({ message, path: fieldPath }) => {
+        // Digit: a dormant row holds only the entries of its data (./dormantRows.ts); an entry made up here
+        // (with the value null) would change the data saved, so the error waits for the row's fields.
+        if (!newState[fieldPath] && isInDormantRow(newState, fieldPath)) {
+          return
+        }
+
         newState[fieldPath] = {
           ...(newState[fieldPath] || {
             initialValue: null,
@@ -427,6 +434,65 @@ export function fieldReducer(state: FormState, action: FieldAction): FormState {
       Object.entries(action.formState).forEach(([path, field]) => {
         newState[path] = field
       })
+
+      return newState
+    }
+
+    // Digit: a dormant row (forms/fieldSchemasToFormState/dormantRows.ts) gets the fields the server built for
+    // it: its entries are replaced in place, and the block name the editor can change in the row's header is kept.
+    case 'WAKE_ROW': {
+      const { path, rowIndex, state: rowState } = action
+      const rows = state[path]?.rows
+
+      if (!Array.isArray(rows) || rows[rowIndex]?.dormant !== true) {
+        return state
+      }
+
+      const prefix = `${path}.${rowIndex}.`
+      const own = new Set([`${prefix}blockName`])
+      const newState: FormState = {}
+      let inserted = false
+
+      const insert = () => {
+        inserted = true
+        for (const key of Object.keys(rowState)) {
+          if (key.startsWith(prefix)) {
+            newState[key] = own.has(key) && state[key] ? state[key] : rowState[key]
+          }
+        }
+        for (const key of own) {
+          if (!(key in newState) && state[key]) {
+            newState[key] = state[key]
+          }
+        }
+      }
+
+      for (const key of Object.keys(state)) {
+        if (key.startsWith(prefix)) {
+          if (!inserted) {
+            insert()
+          }
+          continue
+        }
+
+        newState[key] =
+          key === path
+            ? {
+                ...state[path],
+                rows: rows.map((row, index) => {
+                  if (index !== rowIndex) {
+                    return row
+                  }
+                  const { dormant: _, ...awake } = row
+                  return awake
+                }),
+              }
+            : state[key]
+      }
+
+      if (!inserted) {
+        insert()
+      }
 
       return newState
     }

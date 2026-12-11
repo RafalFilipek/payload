@@ -37,6 +37,14 @@ import type { RenderFieldMethod } from './types.js'
 
 import { resolveFilterOptions } from '../../utilities/resolveFilterOptions.js'
 import { dependencyTracker, runFilterOptions } from './dependencies.js'
+import {
+  addDormantRow,
+  isDataOnly,
+  isDormantRow,
+  wakeSkipsField,
+  wakeSkipsRender,
+  wakeSkipsRow,
+} from './dormantRows.js'
 import { allSync, drive, maybe } from './drive.js'
 import { isRowCollapsed } from './isRowCollapsed.js'
 import { iterateFields } from './iterateFields.js'
@@ -159,6 +167,11 @@ function* addFieldStateGen(args: AddFieldStatePromiseArgs): Generator<unknown, v
     console.warn(
       'clientFieldSchemaMap is not passed to addFieldStatePromise - this will reduce performance',
     )
+  }
+
+  // Digit: a wake builds only the woken rows (./dormantRows.ts).
+  if (wakeSkipsField({ affectsData: fieldAffectsData(field), path, state })) {
+    return
   }
 
   let fieldPermissions: SanitizedFieldPermissions = true
@@ -338,52 +351,73 @@ function* addFieldStateGen(args: AddFieldStatePromiseArgs): Generator<unknown, v
               }
             }
 
-            acc.promises.push(
-              iterateFields({
-                id,
-                addErrorPathToParent,
-                anyParentLocalized: field.localized || anyParentLocalized,
-                blockData,
-                clientFieldSchemaMap,
-                collectionSlug,
-                data: row,
-                fields: field.fields,
-                fieldSchemaMap,
-                filter,
-                forceFullValue,
-                fullData,
-                includeSchema,
-                mockRSCs,
-                omitParents,
-                operation,
-                parentIndexPath: '',
-                parentPassesCondition: passesCondition,
-                parentPath: rowPath,
-                parentSchemaPath: schemaPath,
-                permissions:
-                  fieldPermissions === true ? fieldPermissions : fieldPermissions?.fields || {},
-                preferences,
-                previousFormState,
-                readOnly,
-                renderAllFields,
-                renderFieldFn,
-                req,
-                select: typeof arraySelect === 'object' ? arraySelect : undefined,
-                selectMode,
-                skipConditionChecks,
-                skipValidation,
-                state,
-              }),
-            )
-
-            if (!acc.rows) {
-              acc.rows = []
-            }
-
             // First, check if `previousFormState` has a matching row
             const previousRow: Row = (previousFormState?.[path]?.rows || []).find(
               (prevRow) => prevRow.id === row.id,
             )
+
+            const isCollapsed = isRowCollapsed({
+              collapsedPrefs: preferences?.fields?.[path]?.collapsed,
+              field,
+              previousRow,
+              row,
+            })
+
+            // Digit: a collapsed row of a top-level list carries only its data until the browser opens it
+            // (./dormantRows.ts); a wake builds only the woken rows.
+            const isDormant = isDormantRow({
+              collapsed: isCollapsed,
+              path,
+              previousFormState,
+              previousRow,
+              state,
+            })
+
+            const rowArgs = {
+              id,
+              addErrorPathToParent,
+              anyParentLocalized: field.localized || anyParentLocalized,
+              blockData,
+              clientFieldSchemaMap,
+              collectionSlug,
+              data: row,
+              fields: field.fields,
+              fieldSchemaMap,
+              filter,
+              forceFullValue,
+              fullData,
+              includeSchema,
+              mockRSCs,
+              omitParents,
+              operation,
+              parentIndexPath: '',
+              parentPassesCondition: passesCondition,
+              parentPath: rowPath,
+              parentSchemaPath: schemaPath,
+              permissions:
+                fieldPermissions === true ? fieldPermissions : fieldPermissions?.fields || {},
+              preferences,
+              previousFormState,
+              readOnly,
+              renderAllFields,
+              renderFieldFn,
+              req,
+              select: typeof arraySelect === 'object' ? arraySelect : undefined,
+              selectMode,
+              skipConditionChecks,
+              skipValidation,
+              state,
+            }
+
+            if (isDormant) {
+              acc.promises.push(addDormantRow(iterateFields, rowArgs, previousRow))
+            } else if (!wakeSkipsRow(state, rowPath)) {
+              acc.promises.push(iterateFields(rowArgs))
+            }
+
+            if (!acc.rows) {
+              acc.rows = []
+            }
 
             const newRow: Row = {
               id: row.id,
@@ -399,15 +433,12 @@ function* addFieldStateGen(args: AddFieldStatePromiseArgs): Generator<unknown, v
               newRow.addedByServer = true
             }
 
-            const isCollapsed = isRowCollapsed({
-              collapsedPrefs: preferences?.fields?.[path]?.collapsed,
-              field,
-              previousRow,
-              row,
-            })
-
             if (isCollapsed) {
               newRow.collapsed = true
+            }
+
+            if (isDormant) {
+              newRow.dormant = true
             }
 
             acc.rows.push(newRow)
@@ -586,47 +617,68 @@ function* addFieldStateGen(args: AddFieldStatePromiseArgs): Generator<unknown, v
                 }
               }
 
-              acc.promises.push(
-                iterateFields({
-                  id,
-                  addErrorPathToParent,
-                  anyParentLocalized: field.localized || anyParentLocalized,
-                  blockData: row,
-                  clientFieldSchemaMap,
-                  collectionSlug,
-                  data: row,
-                  fields: block.fields,
-                  fieldSchemaMap,
-                  filter,
-                  forceFullValue,
-                  fullData,
-                  includeSchema,
-                  mockRSCs,
-                  omitParents,
-                  operation,
-                  parentIndexPath: '',
-                  parentPassesCondition: passesCondition,
-                  parentPath: rowPath,
-                  parentSchemaPath: schemaPath + '.' + block.slug,
-                  permissions:
-                    fieldPermissions === true
-                      ? fieldPermissions
-                      : parentPermissions?.[field.name]?.blocks?.[block.slug] === true
-                        ? true
-                        : parentPermissions?.[field.name]?.blocks?.[block.slug]?.fields || {},
-                  preferences,
-                  previousFormState,
-                  readOnly,
-                  renderAllFields,
-                  renderFieldFn,
-                  req,
-                  select: typeof blockSelect === 'object' ? blockSelect : undefined,
-                  selectMode: blockSelectMode,
-                  skipConditionChecks,
-                  skipValidation,
-                  state,
-                }),
-              )
+              const isCollapsed = isRowCollapsed({
+                collapsedPrefs: preferences?.fields?.[path]?.collapsed,
+                field,
+                previousRow,
+                row,
+              })
+
+              // Digit: a collapsed row of a top-level list carries only its data until the browser opens it
+              // (./dormantRows.ts); a wake builds only the woken rows.
+              const isDormant = isDormantRow({
+                collapsed: isCollapsed,
+                path,
+                previousFormState,
+                previousRow,
+                state,
+              })
+
+              const rowArgs = {
+                id,
+                addErrorPathToParent,
+                anyParentLocalized: field.localized || anyParentLocalized,
+                blockData: row,
+                clientFieldSchemaMap,
+                collectionSlug,
+                data: row,
+                fields: block.fields,
+                fieldSchemaMap,
+                filter,
+                forceFullValue,
+                fullData,
+                includeSchema,
+                mockRSCs,
+                omitParents,
+                operation,
+                parentIndexPath: '',
+                parentPassesCondition: passesCondition,
+                parentPath: rowPath,
+                parentSchemaPath: schemaPath + '.' + block.slug,
+                permissions:
+                  fieldPermissions === true
+                    ? fieldPermissions
+                    : parentPermissions?.[field.name]?.blocks?.[block.slug] === true
+                      ? true
+                      : parentPermissions?.[field.name]?.blocks?.[block.slug]?.fields || {},
+                preferences,
+                previousFormState,
+                readOnly,
+                renderAllFields,
+                renderFieldFn,
+                req,
+                select: typeof blockSelect === 'object' ? blockSelect : undefined,
+                selectMode: blockSelectMode,
+                skipConditionChecks,
+                skipValidation,
+                state,
+              }
+
+              if (isDormant) {
+                acc.promises.push(addDormantRow(iterateFields, rowArgs, previousRow))
+              } else if (!wakeSkipsRow(state, rowPath)) {
+                acc.promises.push(iterateFields(rowArgs))
+              }
 
               const newRow: Row = {
                 id: row.id,
@@ -644,15 +696,12 @@ function* addFieldStateGen(args: AddFieldStatePromiseArgs): Generator<unknown, v
 
               acc.rowMetadata.push(newRow)
 
-              const isCollapsed = isRowCollapsed({
-                collapsedPrefs: preferences?.fields?.[path]?.collapsed,
-                field,
-                previousRow,
-                row,
-              })
-
               if (isCollapsed) {
                 acc.rowMetadata[acc.rowMetadata.length - 1].collapsed = true
+              }
+
+              if (isDormant) {
+                newRow.dormant = true
               }
             }
 
@@ -738,7 +787,8 @@ function* addFieldStateGen(args: AddFieldStatePromiseArgs): Generator<unknown, v
 
       case 'relationship':
       case 'upload': {
-        if (field.filterOptions) {
+        // Digit: a dormant row's data needs no options for the browser's picker (./dormantRows.ts).
+        if (field.filterOptions && !isDataOnly(state)) {
           if (typeof field.filterOptions === 'object') {
             if (typeof field.relationTo === 'string') {
               fieldState.filterOptions = {
@@ -752,7 +802,7 @@ function* addFieldStateGen(args: AddFieldStatePromiseArgs): Generator<unknown, v
             }
           }
 
-          if (typeof field.filterOptions === 'function') {
+          if (typeof field.filterOptions === 'function' && !isDataOnly(state)) {
             // Digit: the function's reads are recorded (./dependencies.ts).
             const filterOptions = field.filterOptions
             const query = yield runFilterOptions(
@@ -1057,7 +1107,7 @@ function* addFieldStateGen(args: AddFieldStatePromiseArgs): Generator<unknown, v
     }
   }
 
-  if (renderFieldFn && !fieldIsHiddenOrDisabled(field)) {
+  if (renderFieldFn && !fieldIsHiddenOrDisabled(field) && !wakeSkipsRender(state, path)) {
     const fieldConfig = fieldSchemaMap.get(schemaPath)
 
     if (!fieldConfig && !mockRSCs) {

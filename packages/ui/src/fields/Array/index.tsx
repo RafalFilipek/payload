@@ -27,6 +27,7 @@ import { FieldDescription } from '../../fields/FieldDescription/index.js'
 import { FieldError } from '../../fields/FieldError/index.js'
 import { FieldLabel } from '../../fields/FieldLabel/index.js'
 import { useForm, useFormSubmitted } from '../../forms/Form/context.js'
+import { whenAwake } from '../../forms/Form/dormantRows.js'
 import { extractRowsAndCollapsedIDs, toggleAllRows } from '../../forms/Form/rowHelpers.js'
 import { NullifyLocaleField } from '../../forms/NullifyField/index.js'
 import { RowLabel } from '../../forms/RowLabel/index.js'
@@ -217,28 +218,30 @@ export const ArrayFieldComponent: React.FC<ArrayFieldClientProps> = (props) => {
   )
 
   const copyRow = useCallback(
-    (rowIndex: number) => {
-      const formState = { ...getFields() }
-      const clipboardResult = clipboardCopy({
-        type,
-        fields,
-        getDataToCopy: () =>
-          reduceFormStateByPath({
-            formState,
-            path,
-            rowIndex,
-          }),
-        path,
-        rowIndex,
-        t,
-      })
+    // Digit: a copy carries the row's fields, so a dormant row is built first (forms/Form/dormantRows.ts).
+    (rowIndex: number) =>
+      whenAwake(getFields, path, [rowIndex], () => {
+        const formState = { ...getFields() }
+        const clipboardResult = clipboardCopy({
+          type,
+          fields,
+          getDataToCopy: () =>
+            reduceFormStateByPath({
+              formState,
+              path,
+              rowIndex,
+            }),
+          path,
+          rowIndex,
+          t,
+        })
 
-      if (typeof clipboardResult === 'string') {
-        toast.error(clipboardResult)
-      } else {
-        toast.success(t('general:copied'))
-      }
-    },
+        if (typeof clipboardResult === 'string') {
+          toast.error(clipboardResult)
+        } else {
+          toast.success(t('general:copied'))
+        }
+      }),
     [fields, getFields, path, t, type],
   )
 

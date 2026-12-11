@@ -291,6 +291,9 @@ export const renderDocument = async ({
           globalSlug,
           locale: locale?.code,
           operation,
+          // Digit: collapsed rows of a top-level list arrive as their data only
+          // (forms/fieldSchemasToFormState/dormantRows.ts).
+          dormantRows: true,
           readOnly: isTrashedDoc || isLocked,
           renderAllFields: true,
           req,

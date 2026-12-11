@@ -170,7 +170,8 @@ export const ArrayRow: React.FC<ArrayRowProps> = ({
         isCollapsed={row.collapsed ?? Boolean(row.isLoading)}
         onToggle={(collapsed) => setCollapse(row.id, collapsed)}
       >
-        {isLoading ? (
+        {/* Digit: a dormant row's fields come when it is opened (forms/Form/dormantRows.ts). */}
+        {isLoading || row.dormant ? (
           <ShimmerEffect />
         ) : (
           <RenderFields

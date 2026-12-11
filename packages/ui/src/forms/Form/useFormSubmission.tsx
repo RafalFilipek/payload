@@ -267,17 +267,20 @@ export const useFormSubmission = ({
   )
 
   const applyFieldErrors = useCallback(
-    ({ errors }: { errors: ValidationFieldError[] }) => {
+    async ({ errors }: { errors: ValidationFieldError[] }) => {
       if (errors.length === 0) {
         return
       }
+
+      // Digit: errors in a dormant row land on its fields, so the row gets them first (./dormantRows.ts).
+      await contextRef.current.wakeRowsAt?.(errors.map(({ path }) => path))
 
       const action: FieldAction = { type: 'ADD_SERVER_ERRORS', errors }
 
       prevFormStateRef.current = fieldReducer(prevFormStateRef.current, action)
       dispatchFields(action)
     },
-    [dispatchFields, prevFormStateRef],
+    [contextRef, dispatchFields, prevFormStateRef],
   )
 
   const executeSubmit = useCallback(
@@ -649,7 +652,7 @@ export const useFormSubmission = ({
           if (rejectedFields && requestContext.isCurrent()) {
             const rejectedState = rejectedFields
 
-            applyFieldErrors({
+            await applyFieldErrors({
               errors: Object.entries(rejectedState).flatMap(([path, field]) => {
                 const currentField = contextRef.current.fields[path]
 
@@ -680,7 +683,7 @@ export const useFormSubmission = ({
           }
 
           if (serverValidationErrors.length && requestContext.isCurrent()) {
-            applyFieldErrors({ errors: serverValidationErrors })
+            await applyFieldErrors({ errors: serverValidationErrors })
             submissionErrorsRef.current = {
               fields: contextRef.current.fields,
               isCurrent: requestContext.isCurrent,
@@ -813,7 +816,7 @@ export const useFormSubmission = ({
 
             setIsValid(false)
 
-            applyFieldErrors({ errors: fieldErrors })
+            await applyFieldErrors({ errors: fieldErrors })
             submissionErrorsRef.current = {
               fields: contextRef.current.fields,
               isCurrent: requestContext.isCurrent,

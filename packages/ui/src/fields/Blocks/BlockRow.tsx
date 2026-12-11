@@ -222,7 +222,8 @@ export const BlockRow: React.FC<BlocksFieldProps> = ({
         key={row.id}
         onToggle={(collapsed) => setCollapse(row.id, collapsed)}
       >
-        {isLoading ? (
+        {/* Digit: a dormant row's fields come when it is opened (forms/Form/dormantRows.ts). */}
+        {isLoading || row.dormant ? (
           <ShimmerEffect />
         ) : (
           <RenderFields

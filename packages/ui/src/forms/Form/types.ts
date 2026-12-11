@@ -297,6 +297,15 @@ export type FieldAction =
   | SET_ROW_COLLAPSED
   | UPDATE
   | UPDATE_MANY
+  | WAKE_ROW
+
+/** Puts the server-built entries of a dormant row (`rows[i].dormant`) in place of its data-only entries. */
+export type WAKE_ROW = {
+  path: string
+  rowIndex: number
+  state: FormState
+  type: 'WAKE_ROW'
+}
 
 export type FormFieldsContext = [FormState, Dispatch<FieldAction>]
 
@@ -374,4 +383,8 @@ export type Context = {
   submitted?: boolean
   uuid?: string
   validateForm: ValidateForm
+  /** Digit: builds dormant rows of the list at `path` (./dormantRows.ts); true when they are built. */
+  wakeRows?: (path: string, rowIndexes: number[]) => Promise<boolean>
+  /** Digit: builds the dormant rows holding any of `fieldPaths`. */
+  wakeRowsAt?: (fieldPaths: string[]) => Promise<boolean>
 }

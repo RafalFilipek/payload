@@ -18,6 +18,7 @@ import type { RenderFieldMethod } from './types.js'
 
 import { calculateDefaultValues } from './calculateDefaultValues/index.js'
 import { dependenciesOf, startDependencyTracking } from './dependencies.js'
+import { setBuildMode } from './dormantRows.js'
 import { iterateFields } from './iterateFields.js'
 
 type Args = {
@@ -46,6 +47,8 @@ type Args = {
    * document data to be available for validation and filterOptions, under the `data` key.
    */
   documentData?: Data
+  /** Digit: dormant rows (./dormantRows.ts). */
+  dormantRows?: boolean
   fields: Field[] | undefined
   /**
    * The field schema map is required for field rendering.
@@ -79,10 +82,13 @@ type Args = {
   renderAllFields: boolean
   renderFieldFn?: RenderFieldMethod
   req: PayloadRequest
+  savedData?: boolean
   schemaPath: string
   select?: SelectType
   selectMode?: SelectMode
+  skipDormantData?: boolean
   skipValidation?: boolean
+  wakeRows?: string[]
 }
 
 export const fieldSchemasToFormState = async ({
@@ -110,6 +116,13 @@ export const fieldSchemasToFormState = async ({
   skipValidation,
   // Digit: record what the answer depends on (./dependencies.ts); `onDependencies` receives it.
   onDependencies,
+  // Digit: dormant rows (./dormantRows.ts): collapsed top-level rows start dormant, a plain refresh leaves their
+  // entries to the browser, `savedData` says `data` is the saved document the browser holds, a wake builds only the
+  // named rows.
+  dormantRows,
+  savedData,
+  skipDormantData,
+  wakeRows,
 }: Args): Promise<FormState> => {
   if (!clientFieldSchemaMap && renderFieldFn) {
     // eslint-disable-next-line no-console
@@ -136,6 +149,14 @@ export const fieldSchemasToFormState = async ({
     })
 
     const tracker = onDependencies ? startDependencyTracking(state) : undefined
+
+    // Every build knows the dormant rows: one from the browser's state keeps them dormant (a save's refresh too).
+    setBuildMode(state, {
+      dormantRows: dormantRows === true,
+      savedData: savedData === true,
+      skipDormantData: skipDormantData === true,
+      wakeRows,
+    })
 
     let fullData = dataWithDefaultValues
 
