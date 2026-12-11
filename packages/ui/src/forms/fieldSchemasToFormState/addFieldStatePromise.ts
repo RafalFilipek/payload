@@ -36,6 +36,7 @@ import type { SYNC } from './drive.js'
 import type { RenderFieldMethod } from './types.js'
 
 import { resolveFilterOptions } from '../../utilities/resolveFilterOptions.js'
+import { dependencyTracker, runFilterOptions } from './dependencies.js'
 import { allSync, drive, maybe } from './drive.js'
 import { isRowCollapsed } from './isRowCollapsed.js'
 import { iterateFields } from './iterateFields.js'
@@ -455,14 +456,23 @@ function* addFieldStateGen(args: AddFieldStatePromiseArgs): Generator<unknown, v
           ReturnType<typeof validateBlocksFilterOptions>
         > | null = null
         if (field.filterOptions) {
-          filterOptionsValidationResult = yield validateBlocksFilterOptions({
+          const blocksFilterArgs = {
             id,
             data: fullData,
             filterOptions: field.filterOptions,
             req,
             siblingData: data,
             value: data[field.name],
-          })
+          }
+          // Digit: a function's reads are recorded (./dependencies.ts).
+          filterOptionsValidationResult =
+            typeof field.filterOptions === 'function'
+              ? yield runFilterOptions(
+                  dependencyTracker(state),
+                  validateBlocksFilterOptions,
+                  blocksFilterArgs,
+                )
+              : yield validateBlocksFilterOptions(blocksFilterArgs)
 
           fieldState.blocksFilterOptions = filterOptionsValidationResult.allowedBlockSlugs
         }
@@ -743,15 +753,21 @@ function* addFieldStateGen(args: AddFieldStatePromiseArgs): Generator<unknown, v
           }
 
           if (typeof field.filterOptions === 'function') {
-            const query = yield resolveFilterOptions(field.filterOptions, {
-              id,
-              blockData,
-              data: fullData,
-              relationTo: field.relationTo,
-              req,
-              siblingData: data,
-              user: req.user,
-            })
+            // Digit: the function's reads are recorded (./dependencies.ts).
+            const filterOptions = field.filterOptions
+            const query = yield runFilterOptions(
+              dependencyTracker(state),
+              (options) => resolveFilterOptions(filterOptions, options),
+              {
+                id,
+                blockData,
+                data: fullData,
+                relationTo: field.relationTo,
+                req,
+                siblingData: data,
+                user: req.user,
+              },
+            )
 
             fieldState.filterOptions = query
           }
@@ -816,12 +832,19 @@ function* addFieldStateGen(args: AddFieldStatePromiseArgs): Generator<unknown, v
 
       case 'select': {
         if (typeof field.filterOptions === 'function') {
-          fieldState.selectFilterOptions = yield field.filterOptions({
-            data: fullData,
-            options: field.options,
-            req,
-            siblingData: data,
-          })
+          // Digit: the function's reads are recorded (./dependencies.ts).
+          const filterOptions = field.filterOptions
+          fieldState.selectFilterOptions = yield runFilterOptions(
+            dependencyTracker(state),
+            ({ data: selectData, siblingData: selectSiblingData }) =>
+              filterOptions({
+                data: selectData,
+                options: field.options,
+                req,
+                siblingData: selectSiblingData,
+              }),
+            { data: fullData, siblingData: data },
+          )
         }
 
         if (data[field.name] !== undefined) {

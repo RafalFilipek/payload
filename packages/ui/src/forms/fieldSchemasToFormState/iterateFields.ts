@@ -22,6 +22,7 @@ import type { AddFieldStatePromiseArgs } from './addFieldStatePromise.js'
 import type { RenderFieldMethod } from './types.js'
 
 import { addFieldStatePromise } from './addFieldStatePromise.js'
+import { dataPathOf, dependencyTracker, registerDataPath, runCondition } from './dependencies.js'
 import { allSync, type SYNC } from './drive.js'
 
 type Args = {
@@ -124,6 +125,10 @@ export const iterateFields = ({
 }: Args): Promise<unknown> | typeof SYNC => {
   const promises: unknown[] = []
 
+  // Digit: while recording what the answer depends on (./dependencies.ts), the fields' data is found by its path.
+  const tracker = dependencyTracker(state)
+  registerDataPath(tracker, data, dataPathOf(parentPath))
+
   fields.forEach((field, fieldIndex) => {
     let passesCondition = true
 
@@ -152,13 +157,15 @@ export const iterateFields = ({
       try {
         passesCondition = Boolean(
           (field?.admin?.condition
-            ? Boolean(
-                field.admin.condition(fullData || {}, data || {}, {
-                  blockData,
+            ? runCondition(
+                tracker,
+                field.admin.condition,
+                { blockData, data: fullData || {}, siblingData: data || {} },
+                {
                   operation,
                   path: path ? path.split('.') : [],
                   user: req.user,
-                }),
+                },
               )
             : true) && parentPassesCondition,
         )

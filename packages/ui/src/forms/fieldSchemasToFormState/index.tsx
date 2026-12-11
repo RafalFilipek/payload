@@ -17,6 +17,7 @@ import type {
 import type { RenderFieldMethod } from './types.js'
 
 import { calculateDefaultValues } from './calculateDefaultValues/index.js'
+import { dependenciesOf, startDependencyTracking } from './dependencies.js'
 import { iterateFields } from './iterateFields.js'
 
 type Args = {
@@ -60,6 +61,8 @@ type Args = {
    */
   initialBlockData?: Data
   mockRSCs?: BuildFormStateArgs['mockRSCs']
+  /** Digit: receives what the answer depends on (./dependencies.ts). */
+  onDependencies?: (dependencies: { paths: string[]; subtrees: string[] }) => void
   operation?: FieldOperation
   permissions: SanitizedFieldsPermissions
   preferences: DocumentPreferences
@@ -105,6 +108,8 @@ export const fieldSchemasToFormState = async ({
   select,
   selectMode,
   skipValidation,
+  // Digit: record what the answer depends on (./dependencies.ts); `onDependencies` receives it.
+  onDependencies,
 }: Args): Promise<FormState> => {
   if (!clientFieldSchemaMap && renderFieldFn) {
     // eslint-disable-next-line no-console
@@ -129,6 +134,8 @@ export const fieldSchemasToFormState = async ({
       siblingData: dataWithDefaultValues,
       user: req.user,
     })
+
+    const tracker = onDependencies ? startDependencyTracking(state) : undefined
 
     let fullData = dataWithDefaultValues
 
@@ -167,6 +174,14 @@ export const fieldSchemasToFormState = async ({
       skipValidation,
       state,
     })
+
+    if (tracker) {
+      if (fullData !== dataWithDefaultValues) {
+        // Another form's data (a nested form) is not where its paths say.
+        tracker.subtrees.add('')
+      }
+      onDependencies?.(dependenciesOf(tracker))
+    }
 
     return state
   }

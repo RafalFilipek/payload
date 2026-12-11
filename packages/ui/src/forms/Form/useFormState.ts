@@ -31,6 +31,7 @@ import { mergeServerFormState } from './mergeServerFormState.js'
 import { packFormState } from './packFormState.js'
 import { requestPriority } from './requestPriority.js'
 import { clearRenderPathsForChangedRows } from './rowHelpers.js'
+import { answerUnchanged } from './serverDependencies.js'
 
 type FormStateRequestArgs = Omit<BuildFormStateArgs, 'req'>
 
@@ -201,6 +202,9 @@ export const useFormState = ({
     undefined,
   )
   const lastRefreshSequenceRef = useRef(-1)
+  // Digit: the state right after the last answer to a plain refresh, with what that answer depends on
+  // (./serverDependencies.ts).
+  const answerBaselineRef = useRef<Parameters<typeof answerUnchanged>[0]['baseline']>(null)
 
   const { user } = useAuth()
   const { config } = useConfig()
@@ -271,6 +275,10 @@ export const useFormState = ({
           ? action.acceptValues
           : undefined
 
+      if (!isRefresh) {
+        answerBaselineRef.current = null
+      }
+
       const { document, livePreview, props } = current
 
       const {
@@ -298,14 +306,33 @@ export const useFormState = ({
         return
       }
 
-      const formState = isReset
-        ? undefined
-        : deepCopyObjectSimpleWithoutReactComponents(contextRef.current.fields ?? {}, {
-            excludeFiles: true,
-          })
-
       const isNested =
         !widgetSlug && schemaPath !== document.collectionSlug && schemaPath !== document.globalSlug
+
+      // Digit: a plain refresh of a document's own form whose answer is known to change nothing asks only
+      // for the lock and the stale data check (./serverDependencies.ts).
+      const plainDocumentRefresh =
+        isRefresh &&
+        isDocumentForm &&
+        !isNested &&
+        !widgetSlug &&
+        !select &&
+        !submitted &&
+        !submissionErrorsRef.current?.isCurrent()
+
+      const fieldsUnchanged =
+        plainDocumentRefresh &&
+        answerUnchanged({
+          baseline: answerBaselineRef.current,
+          fields: contextRef.current.fields,
+        })
+
+      const formState =
+        isReset || fieldsUnchanged
+          ? undefined
+          : deepCopyObjectSimpleWithoutReactComponents(contextRef.current.fields ?? {}, {
+              excludeFiles: true,
+            })
 
       const data = isReset
         ? (action.data as Data)
@@ -346,6 +373,12 @@ export const useFormState = ({
         args.formState = packFormState(formState)
         args.packedFormState = true
         args.changesOnly = isRefresh && !isNested
+        args.trackDependencies = plainDocumentRefresh
+      }
+
+      if (fieldsUnchanged) {
+        args.fieldsUnchanged = true
+        args.docPreferences = null
       }
 
       if (isDocumentForm && !isReset) {
@@ -515,6 +548,11 @@ export const useFormState = ({
           }
         }
 
+        if (fieldsUnchanged) {
+          current.onApplied(contextRef.current.fields, submitted)
+          return contextRef.current.fields
+        }
+
         const currentState = contextRef.current.fields ?? {}
 
         // Validation uses the server's field set.
@@ -577,6 +615,14 @@ export const useFormState = ({
 
         if (isRefresh) {
           React.startTransition(merge)
+          // The merge above has already updated the fields' ref.
+          answerBaselineRef.current =
+            plainDocumentRefresh && successResponse.dependencies
+              ? {
+                  dependencies: successResponse.dependencies,
+                  state: contextRef.current.fields,
+                }
+              : null
         } else {
           merge()
         }

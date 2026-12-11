@@ -35,6 +35,8 @@ export type StaleDataState = {
 
 export type BuildFormStateSuccessResult = {
   clientConfig?: ClientConfig
+  /** Digit: the values a plain refresh's answer depends on (forms/fieldSchemasToFormState/dependencies). */
+  dependencies?: { paths: string[]; subtrees: string[] }
   errors?: never
   indexPath?: string
   livePreviewURL?: string
@@ -108,6 +110,7 @@ export const buildFormState = async (
     docPermissions,
     docPreferences,
     documentFormState,
+    fieldsUnchanged,
     formState,
     globalSlug,
     initialBlockData,
@@ -131,6 +134,7 @@ export const buildFormState = async (
     select,
     skipClientConfigAuth,
     skipValidation,
+    trackDependencies,
     updateLastEdited,
     user,
   } = args
@@ -139,6 +143,36 @@ export const buildFormState = async (
 
   if (!collectionSlug && !globalSlug && !widgetSlug) {
     throw new Error('Either collectionSlug, globalSlug, or widgetSlug must be provided')
+  }
+
+  // Digit: the browser knows that no field's state can change (forms/Form/serverDependencies.ts) and asks
+  // only for what does not come from the fields: the document lock and the check for changes by someone else.
+  if (fieldsUnchanged === true) {
+    const unchangedID = collectionSlug ? idFromArgs : undefined
+    const unchanged: BuildFormStateSuccessResult = {
+      lockedState: returnLockStatus
+        ? await handleFormStateLocking({
+            id: unchangedID,
+            collectionSlug,
+            globalSlug,
+            req,
+            updateLastEdited,
+          })
+        : undefined,
+      state: {},
+    }
+
+    if (checkForStaleData && originalUpdatedAt && ((collectionSlug && idFromArgs) || globalSlug)) {
+      unchanged.staleDataState = await handleStaleDataCheck({
+        id: unchangedID,
+        collectionSlug,
+        globalSlug,
+        originalUpdatedAt,
+        req,
+      })
+    }
+
+    return unchanged
   }
 
   const schemaMap = getSchemaMap({
@@ -220,6 +254,21 @@ export const buildFormState = async (
     data.id = id
   }
 
+  // Digit: a plain refresh of a document's own form without validation learns which values its answer
+  // depends on (forms/fieldSchemasToFormState/dependencies.ts). An upload's `file` is always part of the
+  // answer, so its collection gets none.
+  let dependencies: BuildFormStateSuccessResult['dependencies']
+  const recordDependencies =
+    trackDependencies === true &&
+    skipValidation === true &&
+    formState &&
+    !incomingData &&
+    !documentFormState &&
+    !initialBlockFormState &&
+    !renderAllFields &&
+    schemaPath === (collectionSlug || globalSlug) &&
+    !(collectionSlug && payload.collections[collectionSlug]?.config?.upload)
+
   const formStateResult = await fieldSchemasToFormState({
     id,
     clientFieldSchemaMap: clientSchemaMap,
@@ -231,6 +280,11 @@ export const buildFormState = async (
     globalSlug,
     initialBlockData: blockData,
     mockRSCs,
+    onDependencies: recordDependencies
+      ? (result) => {
+          dependencies = result
+        }
+      : undefined,
     operation,
     permissions: docPermissions?.fields || {},
     preferences: docPreferences || { fields: {} },
@@ -284,6 +338,10 @@ export const buildFormState = async (
       changesOnly === true && formState && !incomingData && !renderAllFields
         ? formStateChanges({ incomingState: formStateResult, sentState: formState })
         : formStateResult,
+  }
+
+  if (dependencies) {
+    res.dependencies = dependencies
   }
 
   if (returnLivePreviewURL) {

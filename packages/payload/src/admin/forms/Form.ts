@@ -118,6 +118,11 @@ export type BuildFormStateArgs = {
    */
   documentFormState?: FormState
   fallbackLocale?: false | TypedLocale
+  /**
+   * Digit: the browser knows no field's state can change (ui forms/Form/serverDependencies); answer only the
+   * document lock and the stale data check.
+   */
+  fieldsUnchanged?: boolean
   formState?: FormState
   id?: number | string
   initialBlockData?: Data
@@ -174,6 +179,8 @@ export type BuildFormStateArgs = {
    */
   skipClientConfigAuth?: boolean
   skipValidation?: boolean
+  /** Digit: record which values the answer depends on (ui forms/fieldSchemasToFormState/dependencies). */
+  trackDependencies?: boolean
   updateLastEdited?: boolean
   /** The authenticated user after read access for client-facing field components. */
   user?: PayloadRequest['user']
