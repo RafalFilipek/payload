@@ -100,6 +100,11 @@ export type FormStateWithoutComponents = {
 
 export type BuildFormStateArgs = {
   /**
+   * Digit: answer a plain refresh with only the fields that change the state the browser sent
+   * (ui forms/Form/packFormState).
+   */
+  changesOnly?: boolean
+  /**
    * If true, will check if the document has been modified since it was loaded.
    * This helps detect stale data when multiple users are editing the same document.
    */
@@ -135,6 +140,8 @@ export type BuildFormStateArgs = {
    * Used with checkForStaleData to detect if the document has been modified.
    */
   originalUpdatedAt?: string
+  /** Digit: `formState` was packed by the browser (ui forms/Form/packFormState). */
+  packedFormState?: boolean
   readOnly?: boolean
   /**
    * If true, will render field components within their state object.

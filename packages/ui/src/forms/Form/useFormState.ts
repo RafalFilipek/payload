@@ -28,6 +28,7 @@ import { changesFormData } from './changesFormData.js'
 import { useDocumentForm } from './context.js'
 import { fieldReducer } from './fieldReducer.js'
 import { mergeServerFormState } from './mergeServerFormState.js'
+import { packFormState } from './packFormState.js'
 import { requestPriority } from './requestPriority.js'
 import { clearRenderPathsForChangedRows } from './rowHelpers.js'
 
@@ -337,6 +338,14 @@ export const useFormState = ({
         select,
         skipValidation: isReset || !(submitted || isNested || widgetSlug),
         widgetSlug,
+      }
+
+      // Digit: the request carries a packed copy, and a plain refresh asks for the changed fields only
+      // (forms/Form/packFormState.ts); the merge below keeps every field the answer leaves out.
+      if (formState) {
+        args.formState = packFormState(formState)
+        args.packedFormState = true
+        args.changesOnly = isRefresh && !isNested
       }
 
       if (isDocumentForm && !isReset) {

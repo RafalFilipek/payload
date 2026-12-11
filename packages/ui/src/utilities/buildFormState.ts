@@ -12,6 +12,7 @@ import { getDataFromFormState, getSelectMode } from 'payload/shared'
 
 import { fieldSchemasToFormState } from '../forms/fieldSchemasToFormState/index.js'
 import { renderField } from '../forms/fieldSchemasToFormState/renderField.js'
+import { formStateChanges, unpackFormState } from '../forms/Form/packFormState.js'
 import { packRenderedPaths, unpackRenderedPaths } from '../forms/renderedPaths/index.js'
 import { getClientConfig } from './getClientConfig.js'
 import { getClientSchemaMap } from './getClientSchemaMap.js'
@@ -64,6 +65,11 @@ export const buildFormStateHandler: ServerFunction<
 > = async (args) => {
   const { req } = args
 
+  // Digit: a packed request (forms/Form/packFormState.ts) is restored before anything reads it.
+  if (args.packedFormState === true && args.formState && typeof args.formState === 'object') {
+    unpackFormState(args.formState)
+  }
+
   try {
     await canAccessAdmin({ req })
     // Digit: paths equal to their keys travel as `true` (forms/renderedPaths).
@@ -95,6 +101,7 @@ export const buildFormState = async (
 ): Promise<BuildFormStateSuccessResult> => {
   const {
     id: idFromArgs,
+    changesOnly,
     checkForStaleData,
     collectionSlug,
     data: incomingData,
@@ -272,7 +279,11 @@ export const buildFormState = async (
   const res: BuildFormStateSuccessResult = {
     lockedState: lockedStateResult,
     staleDataState: staleDataStateResult,
-    state: formStateResult,
+    // Digit: a plain refresh (the browser keeps its values and rows) gets only the fields that change its state.
+    state:
+      changesOnly === true && formState && !incomingData && !renderAllFields
+        ? formStateChanges({ incomingState: formStateResult, sentState: formState })
+        : formStateResult,
   }
 
   if (returnLivePreviewURL) {
