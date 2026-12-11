@@ -649,6 +649,16 @@ const validateFilterOptions: Validate<
         const valueIDs: (number | string)[] = []
 
         values.forEach((val) => {
+          // Digit: a value of a relation to several collections names its collection; asking
+          // every other collection for its id is a wasted read each.
+          if (
+            Array.isArray(relationTo) &&
+            typeof val === 'object' &&
+            val?.relationTo &&
+            val.relationTo !== collection
+          ) {
+            return
+          }
           if (typeof val === 'object') {
             if (val?.value) {
               valueIDs.push(val.value)
@@ -687,6 +697,9 @@ const validateFilterOptions: Validate<
             overrideAccess: overrideAccess ?? false,
             pagination: false,
             req,
+            // Digit: only the ids of the matching documents are used; without `select` every
+            // pointed document was read whole and went through the whole afterRead.
+            select: { id: true },
             where: findWhere,
           })
 
