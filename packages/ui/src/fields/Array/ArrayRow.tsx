@@ -170,21 +170,23 @@ export const ArrayRow: React.FC<ArrayRowProps> = ({
         isCollapsed={row.collapsed ?? Boolean(row.isLoading)}
         onToggle={(collapsed) => setCollapse(row.id, collapsed)}
       >
-        {/* Digit: a dormant row's fields come when it is opened (forms/Form/dormantRows.ts). */}
-        {isLoading || row.dormant ? (
-          <ShimmerEffect />
-        ) : (
-          <RenderFields
-            className={`${baseClass}__fields`}
-            fields={fields}
-            forceRender={forceRender}
-            parentIndexPath=""
-            parentPath={path}
-            parentSchemaPath={schemaPath}
-            permissions={permissions === true ? permissions : permissions?.fields}
-            readOnly={readOnly}
-          />
-        )}
+        {/* Digit: a dormant row's fields come when it is opened (forms/Form/dormantRows.ts); while it stays
+            collapsed it holds nothing, so no loading placeholder sits hidden in the page. */}
+        {!(row.dormant && row.collapsed) &&
+          (isLoading || row.dormant ? (
+            <ShimmerEffect />
+          ) : (
+            <RenderFields
+              className={`${baseClass}__fields`}
+              fields={fields}
+              forceRender={forceRender}
+              parentIndexPath=""
+              parentPath={path}
+              parentSchemaPath={schemaPath}
+              permissions={permissions === true ? permissions : permissions?.fields}
+              readOnly={readOnly}
+            />
+          ))}
       </Collapsible>
     </div>
   )

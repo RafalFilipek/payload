@@ -222,20 +222,22 @@ export const BlockRow: React.FC<BlocksFieldProps> = ({
         key={row.id}
         onToggle={(collapsed) => setCollapse(row.id, collapsed)}
       >
-        {/* Digit: a dormant row's fields come when it is opened (forms/Form/dormantRows.ts). */}
-        {isLoading || row.dormant ? (
-          <ShimmerEffect />
-        ) : (
-          <RenderFields
-            className={`${baseClass}__fields`}
-            fields={fields}
-            parentIndexPath=""
-            parentPath={path}
-            parentSchemaPath={schemaPath}
-            permissions={blockPermissions}
-            readOnly={readOnly}
-          />
-        )}
+        {/* Digit: a dormant row's fields come when it is opened (forms/Form/dormantRows.ts); while it stays
+            collapsed it holds nothing, so no loading placeholder sits hidden in the page. */}
+        {!(row.dormant && row.collapsed) &&
+          (isLoading || row.dormant ? (
+            <ShimmerEffect />
+          ) : (
+            <RenderFields
+              className={`${baseClass}__fields`}
+              fields={fields}
+              parentIndexPath=""
+              parentPath={path}
+              parentSchemaPath={schemaPath}
+              permissions={blockPermissions}
+              readOnly={readOnly}
+            />
+          ))}
       </Collapsible>
     </div>
   )
