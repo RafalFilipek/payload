@@ -9,6 +9,8 @@ export type EntityPolicies = {
   globals?: {
     [globalSlug: string]: GlobalPermission
   }
+  /** Digit: read permissions being worked out, shared by every path of one query (validateSearchParams). */
+  pending?: Map<string, Promise<CollectionPermission | GlobalPermission>>
 }
 
 export type PathToQuery = {

@@ -42,6 +42,39 @@ type Args = {
 /**
  * Validate the Payload key / value / operator
  */
+// Digit: read permissions of a collection or global for checking the paths of a query, once per
+// query. Every `where` condition starts in the same tick and the result was stored only after the
+// `await`, so each condition built the whole permission tree again. The promise is stored in the
+// query's `policies` before anything awaits, so all conditions (and the sort, which gets the same
+// `policies` from the operation) share it.
+const readPolicy = ({
+  entity,
+  entityType,
+  permissionsReq,
+  policies,
+}: {
+  entity: SanitizedCollectionConfig | SanitizedGlobalConfig
+  entityType: 'collection' | 'global'
+  permissionsReq: PayloadRequest
+  policies: EntityPolicies
+}): Promise<any> => {
+  policies.pending ??= new Map()
+  const key = `${entityType}:${entity.slug}`
+  let policy = policies.pending.get(key)
+  if (!policy) {
+    policy = getEntityPermissions({
+      blockReferencesPermissions: {},
+      entity,
+      entityType,
+      fetchData: false,
+      operations: ['read'],
+      req: permissionsReq,
+    })
+    policies.pending.set(key, policy)
+  }
+  return policy
+}
+
 export async function validateSearchParam({
   collectionConfig,
   constraint,
@@ -69,16 +102,14 @@ export async function validateSearchParam({
   let paths: PathToQuery[] = []
   const { slug } = (collectionConfig || globalConfig)!
 
-  const blockReferencesPermissions = {}
+  // Digit: read permissions once per query (readPolicy above).
 
   if (globalConfig && !policies.globals![slug]) {
-    policies.globals![slug] = await getEntityPermissions({
-      blockReferencesPermissions,
+    policies.globals![slug] = await readPolicy({
       entity: globalConfig,
       entityType: 'global',
-      fetchData: false,
-      operations: ['read'],
-      req,
+      permissionsReq: req,
+      policies,
     })
   }
 
@@ -130,17 +161,15 @@ export async function validateSearchParam({
     // cannot occur while this function is still awaiting and before `Promise.all` observes it.
     if (!overrideAccess) {
       if (!policies.collections![relatedCollectionSlug]) {
-        policies.collections![relatedCollectionSlug] = await getEntityPermissions({
-          blockReferencesPermissions,
+        policies.collections![relatedCollectionSlug] = await readPolicy({
           entity: relatedCollectionConfig,
           entityType: 'collection',
-          fetchData: false,
-          operations: ['read'],
-          req: isolateObjectProperty(req, 'transactionID'),
+          permissionsReq: isolateObjectProperty(req, 'transactionID'),
+          policies,
         })
       }
 
-      const relatedCollectionReadPermission = policies.collections![relatedCollectionSlug].read
+      const relatedCollectionReadPermission = policies.collections![relatedCollectionSlug]!.read
 
       if (!relatedCollectionReadPermission?.permission) {
         errors.push({ path: incomingPath })
@@ -220,13 +249,11 @@ export async function validateSearchParam({
       if (!overrideAccess && fieldAffectsData(field)) {
         if (collectionSlug) {
           if (!policies.collections![collectionSlug]) {
-            policies.collections![collectionSlug] = await getEntityPermissions({
-              blockReferencesPermissions,
+            policies.collections![collectionSlug] = await readPolicy({
               entity: req.payload.collections[collectionSlug]!.config,
               entityType: 'collection',
-              fetchData: false,
-              operations: ['read'],
-              req: isolateObjectProperty(req, 'transactionID'),
+              permissionsReq: isolateObjectProperty(req, 'transactionID'),
+              policies,
             })
           }
 
@@ -238,7 +265,7 @@ export async function validateSearchParam({
             errors.push({ path: incomingPath })
           }
 
-          const relatedCollectionReadPermission = policies.collections![collectionSlug].read
+          const relatedCollectionReadPermission = policies.collections![collectionSlug]!.read
           const previousSegment = paths[i - 1]
           const traversedField = previousSegment?.field
           const isRelationshipHop =

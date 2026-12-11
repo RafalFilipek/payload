@@ -1,4 +1,5 @@
 import type { AccessResult } from '../../config/types.js'
+import type { EntityPolicies } from '../../database/queryValidation/types.js'
 import type { PaginatedDocs } from '../../database/types.js'
 import type { CollectionSlug, FindOptions, JoinQuery } from '../../index.js'
 import type {
@@ -165,9 +166,13 @@ export const findOperation = async <
     where: fullWhere,
   })
 
+  // Digit: one set of read permissions for the `where` and the sort of this query.
+  const policies: EntityPolicies = { collections: {}, globals: {} }
+
   await validateQueryPaths({
     collectionConfig,
     overrideAccess: overrideAccess!,
+    policies,
     req,
     where: where ?? {},
   })
@@ -180,6 +185,7 @@ export const findOperation = async <
   await validateSortQuery({
     collectionConfig,
     overrideAccess: overrideAccess!,
+    policies,
     req,
     sort,
   })
