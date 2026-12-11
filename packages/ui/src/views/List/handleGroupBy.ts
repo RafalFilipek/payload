@@ -20,6 +20,7 @@ import { flattenAllFields } from 'payload'
 import { formatDate } from '../../utilities/formatDocTitle/formatDateTitle.js'
 import { renderTable } from '../../utilities/renderTable.js'
 import { createSerializableValue } from './createSerializableValue.js'
+import { enrichDocsWithVersionStatus } from './enrichDocsWithVersionStatus.js'
 import { extractRelationshipDisplayValue } from './extractRelationshipDisplayValue.js'
 import { extractValueOrRelationshipID } from './extractValueOrRelationshipID.js'
 
@@ -124,34 +125,41 @@ export const handleGroupBy = async ({
       // Extract value or relationship ID for database query
       const valueOrRelationshipID = extractValueOrRelationshipID(potentiallyPopulatedRelationship)
 
-      const groupData = await req.payload.find({
-        collection: collectionSlug,
-        depth: thumbnailFieldName ? 1 : 0,
-        draft: true,
-        fallbackLocale: false,
-        includeLockStatus: true,
-        limit: query?.queryByGroup?.[valueOrRelationshipID]?.limit
-          ? Number(query.queryByGroup[valueOrRelationshipID].limit)
-          : undefined,
-        locale: req.locale,
-        overrideAccess: false,
-        page: query?.queryByGroup?.[valueOrRelationshipID]?.page
-          ? Number(query.queryByGroup[valueOrRelationshipID].page)
-          : undefined,
-        populate: thumbnailPopulate,
-        req,
-        // Note: if we wanted to enable table-by-table sorting, we could use this:
-        // sort: query?.queryByGroup?.[valueOrRelationshipID]?.sort,
-        select,
-        sort: query?.sort,
-        trash,
-        user,
-        where: {
-          ...(whereWithMergedSearch || {}),
-          [groupByFieldPath]: {
-            equals: valueOrRelationshipID,
+      // Digit: the „changed” status on each group's documents. List/index.tsx enriches only `data`,
+      // which for a grouped list holds empty placeholders, so a draft of a published document
+      // showed as a plain draft in its group.
+      const groupData = await enrichDocsWithVersionStatus({
+        collectionConfig,
+        data: await req.payload.find({
+          collection: collectionSlug,
+          depth: thumbnailFieldName ? 1 : 0,
+          draft: true,
+          fallbackLocale: false,
+          includeLockStatus: true,
+          limit: query?.queryByGroup?.[valueOrRelationshipID]?.limit
+            ? Number(query.queryByGroup[valueOrRelationshipID].limit)
+            : undefined,
+          locale: req.locale,
+          overrideAccess: false,
+          page: query?.queryByGroup?.[valueOrRelationshipID]?.page
+            ? Number(query.queryByGroup[valueOrRelationshipID].page)
+            : undefined,
+          populate: thumbnailPopulate,
+          req,
+          // Note: if we wanted to enable table-by-table sorting, we could use this:
+          // sort: query?.queryByGroup?.[valueOrRelationshipID]?.sort,
+          select,
+          sort: query?.sort,
+          trash,
+          user,
+          where: {
+            ...(whereWithMergedSearch || {}),
+            [groupByFieldPath]: {
+              equals: valueOrRelationshipID,
+            },
           },
-        },
+        }),
+        req,
       })
 
       // Extract heading
