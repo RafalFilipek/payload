@@ -3,12 +3,7 @@ import type { FormState } from 'payload'
 
 import { dequal } from 'dequal/lite' // lite: no need for Map and Set support
 import { serialize } from 'object-to-formdata'
-import {
-  getDataByPath as getDataByPathFunc,
-  getDataFromFormState,
-  getSiblingDataFromFormState,
-  uploadRequiresServerValidation,
-} from 'payload/shared'
+import { getDataFromFormState, uploadRequiresServerValidation } from 'payload/shared'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type {
@@ -26,6 +21,7 @@ import { useAuth } from '../../providers/Auth/index.js'
 import { useDocumentInfo } from '../../providers/DocumentInfo/index.js'
 import { useLocale } from '../../providers/Locale/index.js'
 import { useUploadHandlers } from '../../providers/UploadHandlers/index.js'
+import { createFormDataCache } from '../FormDataCache/index.js'
 import {
   BackgroundProcessingContext,
   DocumentFormContext,
@@ -149,16 +145,22 @@ export const Form: React.FC<FormProps> = (props) => {
 
   const getField = useCallback((path: string) => contextRef.current.fields[path], [])
 
-  const getData = useCallback(() => getDataFromFormState(contextRef.current.fields, true), [])
+  // Digit: one computation per form state instead of one per call (see ../FormDataCache/index.ts).
+  const [formDataCache] = useState(createFormDataCache)
+
+  const getData = useCallback(
+    () => formDataCache.getData(contextRef.current.fields),
+    [formDataCache],
+  )
 
   const getSiblingData = useCallback(
-    (path: string) => getSiblingDataFromFormState(contextRef.current.fields, path),
-    [],
+    (path: string) => formDataCache.getSiblingData(contextRef.current.fields, path),
+    [formDataCache],
   )
 
   const getDataByPath = useCallback<GetDataByPath>(
-    (path: string) => getDataByPathFunc(contextRef.current.fields, path),
-    [],
+    (path: string) => formDataCache.getDataByPath(contextRef.current.fields, path),
+    [formDataCache],
   )
 
   const createFormData = useCallback<CreateFormData>(
