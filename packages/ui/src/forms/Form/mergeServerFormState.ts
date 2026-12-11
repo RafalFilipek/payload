@@ -199,5 +199,23 @@ export const mergeServerFormState = ({
 
   // Return the original object reference if the state is unchanged
   // This will avoid unnecessary re-renders and dependency updates
-  return dequal(newState, previousState) ? previousState : newState
+  // Digit: the same per field: a field equal to its previous state keeps its object, so one changed field (an error,
+  // a condition, a row added by the server) re-renders only its own components instead of every field of the form.
+  let changed = Object.keys(newState).length !== Object.keys(previousState).length
+  for (const path of Object.keys(newState)) {
+    if (!(path in previousState)) {
+      changed = true
+      continue
+    }
+    const previousField = previousState[path]
+    if (newState[path] === previousField) {
+      continue
+    }
+    if (dequal(newState[path], previousField)) {
+      newState[path] = previousField
+    } else {
+      changed = true
+    }
+  }
+  return changed ? newState : previousState
 }

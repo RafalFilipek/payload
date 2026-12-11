@@ -1,4 +1,5 @@
 'use client'
+// Digit: the row actions pass `state` to `flattenRows`, so fields whose path does not change keep their objects.
 import type { FormState, Row } from 'payload'
 
 import { dequal } from 'dequal/lite' // lite: no need for Map and Set support
@@ -52,7 +53,7 @@ export function fieldReducer(state: FormState, action: FieldAction): FormState {
 
       const newState: FormState = {
         ...remainingFields,
-        ...flattenRows(path, siblingRows),
+        ...flattenRows(path, siblingRows, state),
         [`${path}.${rowIndex}.id`]: {
           initialValue: newRow.id,
           passesCondition: true,
@@ -204,7 +205,7 @@ export function fieldReducer(state: FormState, action: FieldAction): FormState {
 
       const newState = {
         ...remainingFields,
-        ...flattenRows(path, rows),
+        ...flattenRows(path, rows, state),
         [path]: {
           ...state[path],
           rows: newRows,
@@ -248,7 +249,7 @@ export function fieldReducer(state: FormState, action: FieldAction): FormState {
 
       const newState = {
         ...remainingFields,
-        ...flattenRows(path, topLevelRows),
+        ...flattenRows(path, topLevelRows, state),
         [path]: {
           ...state[path],
           rows: rowsWithinField,
@@ -281,7 +282,7 @@ export function fieldReducer(state: FormState, action: FieldAction): FormState {
           rows: rowsMetadata,
           value: rows.length,
         },
-        ...flattenRows(path, rows),
+        ...flattenRows(path, rows, state),
       }
 
       return newState
@@ -313,7 +314,7 @@ export function fieldReducer(state: FormState, action: FieldAction): FormState {
 
       const newState: FormState = {
         ...remainingFields,
-        ...flattenRows(path, siblingRows),
+        ...flattenRows(path, siblingRows, state),
         [path]: {
           ...state[path],
           rows: rowsMetadata,
