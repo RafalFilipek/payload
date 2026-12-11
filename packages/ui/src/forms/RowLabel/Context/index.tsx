@@ -37,9 +37,41 @@ const rowFieldsPrefix = (path: string): string | undefined => {
 }
 
 /**
+ * Digit: the keys of one form state in code unit order, built once per state and shared by every row
+ * label, so a row finds its fields by binary search instead of reading every key of the form.
+ */
+const sortedKeysOfState = new WeakMap<FormState, string[]>()
+
+const sortedKeys = (fields: FormState): string[] => {
+  let keys = sortedKeysOfState.get(fields)
+  if (keys === undefined) {
+    keys = Object.keys(fields).sort()
+    sortedKeysOfState.set(fields, keys)
+  }
+  return keys
+}
+
+/** Digit: the index of the first key not below `prefix` in sorted `keys`. */
+const firstKeyFrom = (keys: string[], prefix: string): number => {
+  let low = 0
+  let high = keys.length
+  while (low < high) {
+    const middle = (low + high) >>> 1
+    if (keys[middle]! < prefix) {
+      low = middle + 1
+    } else {
+      high = middle
+    }
+  }
+  return low
+}
+
+/**
  * Digit: the row's slice of the form fields, the same object while none of its fields changed. Before,
  * every row label turned the WHOLE form into data on every change of any field (rows x fields per
- * keystroke: ~70 ms per key on a page with 20 rows and 3,000 fields), and re-rendered its label.
+ * keystroke: ~70 ms per key on a page with 20 rows and 3,000 fields), and re-rendered its label. The
+ * slice comes from the state's sorted keys (log of the fields plus the row's own), since every row
+ * label runs this on every change of the form.
  */
 const useRowFields = (path: string): FormState => {
   const previous = useRef<FormState | undefined>(undefined)
@@ -52,14 +84,23 @@ const useRowFields = (path: string): FormState => {
     const slice: FormState = {}
     let count = 0
     let same = last !== undefined
-    for (const key in fields) {
-      if (key === path || key.startsWith(prefix)) {
-        slice[key] = fields[key]
-        count++
-        if (same && last![key] !== fields[key]) {
-          same = false
-        }
+    const take = (key: string) => {
+      slice[key] = fields[key]
+      count++
+      if (same && last![key] !== fields[key]) {
+        same = false
       }
+    }
+    if (Object.hasOwn(fields, path)) {
+      take(path)
+    }
+    const keys = sortedKeys(fields)
+    for (
+      let index = firstKeyFrom(keys, prefix);
+      index < keys.length && keys[index]!.startsWith(prefix);
+      index++
+    ) {
+      take(keys[index]!)
     }
     if (same && Object.keys(last!).length === count) {
       return last!
