@@ -4,7 +4,7 @@ import { formatAdminURL } from 'payload/shared'
 
 import type { RenderListViewArgs } from './index.js'
 
-import { getDocumentPermissions } from '../../utilities/getDocumentPermissions.js'
+import { getListDeletePermissions } from '../../utilities/getListDeletePermissions.js'
 import { renderListViewSlots } from './renderListViewSlots.js'
 
 export async function getListViewProps({
@@ -48,10 +48,9 @@ export async function getListViewProps({
 
   const hasCreatePermission = permissions?.collections?.[collectionSlug]?.create
 
-  const { hasDeletePermission, hasTrashPermission } = await getDocumentPermissions({
+  const { hasDeletePermission, hasTrashPermission } = await getListDeletePermissions({
+    // Digit: only the delete rule, without the field tree (utilities/getListDeletePermissions.ts).
     collectionConfig,
-    // Empty object serves as base for computing differentiated trash/delete permissions
-    data: {},
     req,
   })
 
