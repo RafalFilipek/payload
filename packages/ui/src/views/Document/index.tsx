@@ -36,8 +36,11 @@ import { handleLivePreview } from '../../utilities/handleLivePreview.js'
 import { handlePreview } from '../../utilities/handlePreview.js'
 import { isEditing as getIsEditing } from '../../utilities/isEditing.js'
 import { getPreferences } from '../../utilities/upsertPreferences.js'
+import { APIView as DefaultAPIView } from '../API/index.js'
 import { NotFoundView } from '../NotFound/index.js'
 import { UnauthorizedViewWithGutter } from '../Unauthorized/index.js'
+import { VersionView as DefaultVersionView } from '../Version/index.js'
+import { VersionsView as DefaultVersionsView } from '../Versions/index.js'
 import { getDocumentView } from './getDocumentView.js'
 import { recordRecentlyViewed } from './recordRecentlyViewed.js'
 import { renderDocumentSlots } from './renderDocumentSlots.js'
@@ -221,6 +224,46 @@ export const renderDocument = async ({
       ? recordRecentlyViewed({ id: idFromArgs, collectionSlug, req })
       : undefined
 
+  let View: ViewToRender = null
+
+  let showHeader = true
+
+  const RootViewOverride =
+    collectionConfig?.admin?.components?.views?.edit?.root &&
+    'Component' in collectionConfig.admin.components.views.edit.root
+      ? collectionConfig?.admin?.components?.views?.edit?.root?.Component
+      : globalConfig?.admin?.components?.views?.edit?.root &&
+          'Component' in globalConfig.admin.components.views.edit.root
+        ? globalConfig?.admin?.components?.views?.edit?.root?.Component
+        : null
+
+  if (RootViewOverride) {
+    View = RootViewOverride
+    showHeader = false
+  } else {
+    ;({ View } = getDocumentView({
+      collectionConfig,
+      config,
+      docPermissions,
+      globalConfig,
+      routeSegments: segments,
+    }))
+
+    if (View === UnauthorizedViewWithGutter) {
+      showHeader = false
+    }
+  }
+
+  if (!View) {
+    View = NotFoundView as React.FC<AdminViewServerProps>
+  }
+
+  // Digit: the view is chosen before the data it needs is built. The default API, versions and version
+  // views render no form, so they get no form state (a full form state of a long page is most of the
+  // cost of opening them). Own views still get it.
+  const viewRendersForm =
+    View !== DefaultAPIView && View !== DefaultVersionsView && View !== DefaultVersionView
+
   const [
     { hasPublishedDoc, mostRecentVersionIsAutosaved, unpublishedVersionCount, versionCount },
     { state: formState },
@@ -236,23 +279,25 @@ export const renderDocument = async ({
       payload,
       user,
     }),
-    buildFormState({
-      id: idFromArgs,
-      collectionSlug,
-      data: doc,
-      docPermissions,
-      docPreferences,
-      fallbackLocale: false,
-      globalSlug,
-      locale: locale?.code,
-      operation,
-      readOnly: isTrashedDoc || isLocked,
-      renderAllFields: true,
-      req,
-      schemaPath: collectionSlug || globalSlug,
-      skipValidation: true,
-      user: userWithReadAccess,
-    }),
+    viewRendersForm
+      ? buildFormState({
+          id: idFromArgs,
+          collectionSlug,
+          data: doc,
+          docPermissions,
+          docPreferences,
+          fallbackLocale: false,
+          globalSlug,
+          locale: locale?.code,
+          operation,
+          readOnly: isTrashedDoc || isLocked,
+          renderAllFields: true,
+          req,
+          schemaPath: collectionSlug || globalSlug,
+          skipValidation: true,
+          user: userWithReadAccess,
+        })
+      : Promise.resolve({ state: {} }),
     getHasScheduledPublish({
       id: idFromArgs,
       collectionConfig,
@@ -309,40 +354,6 @@ export const renderDocument = async ({
         ? `/${globalSlug}${apiQueryParams}`
         : '',
   })
-
-  let View: ViewToRender = null
-
-  let showHeader = true
-
-  const RootViewOverride =
-    collectionConfig?.admin?.components?.views?.edit?.root &&
-    'Component' in collectionConfig.admin.components.views.edit.root
-      ? collectionConfig?.admin?.components?.views?.edit?.root?.Component
-      : globalConfig?.admin?.components?.views?.edit?.root &&
-          'Component' in globalConfig.admin.components.views.edit.root
-        ? globalConfig?.admin?.components?.views?.edit?.root?.Component
-        : null
-
-  if (RootViewOverride) {
-    View = RootViewOverride
-    showHeader = false
-  } else {
-    ;({ View } = getDocumentView({
-      collectionConfig,
-      config,
-      docPermissions,
-      globalConfig,
-      routeSegments: segments,
-    }))
-
-    if (View === UnauthorizedViewWithGutter) {
-      showHeader = false
-    }
-  }
-
-  if (!View) {
-    View = NotFoundView as React.FC<AdminViewServerProps>
-  }
 
   /**
    * Handle case where autoSave is enabled and the document is being created
