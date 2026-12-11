@@ -1200,7 +1200,20 @@ export const reload = async (
   skipImportMapGeneration?: boolean,
   options?: InitOptions,
 ): Promise<void> => {
-  if (typeof payload.db.destroy === 'function') {
+  const connection = (
+    payload.db as {
+      connection?: { deleteModel?: (name: string) => void; models?: Record<string, unknown> }
+    }
+  ).connection
+  if (typeof connection?.deleteModel === 'function' && connection.models) {
+    // Kiji: keep the MongoDB connection open and drop only the models, which payload.db.init below
+    // builds again from the new config. destroy() closed the connection until payload.db.connect at
+    // the end of this reload, seconds later: a request already running with this Payload instance
+    // failed with MongoNotConnectedError. connect() leaves an open connection as it is.
+    for (const name of Object.keys(connection.models)) {
+      connection.deleteModel(name)
+    }
+  } else if (typeof payload.db.destroy === 'function') {
     // Only destroy db, as we then later only call payload.db.init and not payload.init
     await payload.db.destroy()
   }
