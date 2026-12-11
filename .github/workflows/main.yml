@@ -5,7 +5,8 @@ on:
     types: [opened, reopened, synchronize]
 
   push:
-    branches: [main]
+    # Kiji: our patch branches (kiji/<payload version>) run the suite on push too.
+    branches: [main, 'kiji/**']
 
 concurrency:
   # <workflow_name>-<branch_name>-<true || commit_sha if branch is protected>
@@ -39,7 +40,8 @@ jobs:
     steps:
       # https://github.com/actions/virtual-environments/issues/1187
       - name: tune linux network
-        run: sudo ethtool -K eth0 tx off rx off
+        # Kiji: some runners have no eth0; the tuning is optional.
+        run: sudo ethtool -K eth0 tx off rx off || true
 
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d # v4.0.1
@@ -160,7 +162,8 @@ jobs:
     name: probe-next-canary
     runs-on: ubuntu-26.04
     needs: changes
-    if: needs.changes.outputs.needs_tests == 'true'
+    # Kiji: off in the fork (other databases, secrets, templates, canaries).
+    if: false
     outputs:
       healthy: ${{ steps.probe.outputs.healthy }}
       next_version: ${{ steps.probe.outputs.next_version }}
@@ -268,7 +271,8 @@ jobs:
   # Catches SBOM generation regressions before a release. Push to main only, not part of all-green.
   sbom:
     needs: changes
-    if: github.event_name == 'push' && needs.changes.outputs.needs_sbom == 'true'
+    # Kiji: off in the fork (other databases, secrets, templates, canaries).
+    if: false
     runs-on: ubuntu-26.04
 
     steps:
@@ -405,7 +409,8 @@ jobs:
       contents: read
     runs-on: ubuntu-26.04
     needs: [changes, build, int-matrix, probe-next-canary]
-    if: needs.changes.outputs.needs_tests == 'true'
+    # Kiji: off in the fork (other databases, secrets, templates, canaries).
+    if: false
     name: int-${{ matrix.database }} (needs build)
     timeout-minutes: 45
     strategy:
@@ -613,7 +618,8 @@ jobs:
     name: Accessibility [${{ matrix.framework }}]
     runs-on: ubuntu-26.04
     needs: [changes, e2e-prep]
-    if: needs.changes.outputs.needs_a11y == 'true'
+    # Kiji: off in the fork (other databases, secrets, templates, canaries).
+    if: false
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -699,7 +705,8 @@ jobs:
     name: Visual Regression
     runs-on: ubuntu-26.04
     needs: [changes, build]
-    if: needs.changes.outputs.needs_visual == 'true'
+    # Kiji: off in the fork (other databases, secrets, templates, canaries).
+    if: false
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -805,7 +812,8 @@ jobs:
       contents: read
     runs-on: ubuntu-26.04
     needs: [changes, build]
-    if: needs.changes.outputs.needs_build == 'true'
+    # Kiji: off in the fork (other databases, secrets, templates, canaries).
+    if: false
     name: build-template-${{ matrix.template }}-${{ matrix.database }}
     strategy:
       fail-fast: false
@@ -885,7 +893,8 @@ jobs:
   check-template-build-approvals:
     runs-on: ubuntu-26.04
     needs: [changes, build]
-    if: needs.changes.outputs.build_approvals == 'true'
+    # Kiji: off in the fork (other databases, secrets, templates, canaries).
+    if: false
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
@@ -938,11 +947,8 @@ jobs:
     needs: [changes]
     # Skip fork PRs, bot PRs and audit fix branches. This job assumes an AWS role, and a bot PR
     # runs dependency versions that no person has reviewed.
-    if: >-
-      needs.changes.outputs.needs_tests == 'true'
-      && github.event.pull_request.head.repo.fork == false
-      && github.event.pull_request.user.type != 'Bot'
-      && !startsWith(github.head_ref, 'ci/audit-deps-fix-')
+    # Kiji: off in the fork (other databases, secrets, templates, canaries).
+    if: false
     # Non-blocking while adapter coverage is incomplete. Once the full suite
     # passes, move it into the `tests-int` matrix (`pnpm test:int`).
     continue-on-error: true
@@ -1117,6 +1123,8 @@ jobs:
         run: exit 1
 
   analyze:
+    # Kiji: off in the fork (other databases, secrets, templates, canaries).
+    if: false
     runs-on: ubuntu-26.04
     needs: [changes, build]
     timeout-minutes: 5

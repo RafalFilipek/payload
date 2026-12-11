@@ -112,15 +112,15 @@ const nextSuites: TestConfig[] = [
   { file: 'upload-transformers', shards: 1 },
 ]
 
-const tanstackSuites: TestConfig[] = nextSuites.map((suite) => ({
+export const tanstackSuites: TestConfig[] = nextSuites.map((suite) => ({
   ...suite,
   framework: 'tanstack-start',
   optional: false,
 }))
 
 export default createE2EConfig([
+  // Kiji: Next.js only (tanstackSuites are not used).
   ...nextSuites,
-  ...tanstackSuites,
   // Next.js suites run with `cacheComponents` enabled. This runs the tests tagged
   // `@also-without-cache-components` from every suite once more, with it disabled.
   { file: '', shards: 1, disableCacheComponents: true, grep: '@also-without-cache-components' },

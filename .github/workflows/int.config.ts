@@ -2,30 +2,18 @@ import { createIntConfig } from './utilities/int-matrix.ts'
 
 createIntConfig({
   databases: [
+    // Kiji: we run only on MongoDB.
     'mongodb',
-    'mongodb-atlas',
-    'documentdb',
-    'cosmosdb',
-    'firestore',
-    'postgres',
-    'postgres-custom-schema',
-    'postgres-uuid',
-    'postgres-uuidv7',
-    'postgres-read-replica',
-    'supabase',
-    'sqlite',
-    'sqlite-uuid',
-    'sqlite-uuidv7',
-    'd1',
   ],
   limitedFiles: [
     // Doesn't use the database, so it only needs to run on one. It packs the packages, which needs
     // `pnpm build:all` output.
-    { glob: 'test/create-payload-app/**', databases: ['sqlite'], needsBuild: true },
+    // Kiji: not run (it packs packages and needs no database we use).
+    { glob: 'test/create-payload-app/**', databases: [] },
     // Spawns a CLI process per test, which takes about 3 minutes per database. Its
     // database-specific tests split by adapter family (`db: 'mongo'` and `db: 'drizzle'`),
     // so one database per family covers them.
-    { glob: 'test/cli/**', databases: ['mongodb', 'postgres', 'sqlite'] },
+    { glob: 'test/cli/**', databases: ['mongodb'] },
   ],
   // Every D1 query goes through the workerd binding, so the same files take almost twice as long
   // as on SQLite.
