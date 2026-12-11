@@ -406,14 +406,17 @@ const blocks: FieldSchemaGenerator<BlocksField> = (
       definition: block,
     })
 
+    // Digit: the block schema comes from the build context cache (one per block and variant), so
+    // Mongoose must not clone it for every place the block is used.
     if (fieldShouldBeLocalized({ field, parentIsLocalized }) && payload.config.localization) {
       payload.config.localization.localeCodes.forEach((localeCode) => {
+        const localePath = `${field.name}.${localeCode}`
         // @ts-expect-error Possible incorrect typing in mongoose types, this works
-        schema.path(`${field.name}.${localeCode}`).discriminator(block.slug, blockSchema)
+        schema.path(localePath).discriminator(block.slug, blockSchema, { clone: false })
       })
     } else {
       // @ts-expect-error Possible incorrect typing in mongoose types, this works
-      schema.path(field.name).discriminator(block.slug, blockSchema)
+      schema.path(field.name).discriminator(block.slug, blockSchema, { clone: false })
     }
   })
 }
