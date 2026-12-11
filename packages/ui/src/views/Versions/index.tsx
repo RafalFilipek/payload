@@ -15,6 +15,7 @@ import { buildVersionColumns } from './buildColumns.js'
 import { fetchLatestVersion, fetchVersions } from './fetchVersions.js'
 import './index.css'
 import { fetchVersionAuthors, showsVersionAuthors } from './versionAuthors.js'
+import { VERSION_SUMMARY_SELECT } from './versionSummary.js'
 
 const baseClass = 'versions'
 
@@ -63,6 +64,8 @@ export async function VersionsView(props: DocumentViewServerProps) {
     page: page ? parseInt(page.toString(), 10) : undefined,
     parentID: id,
     req,
+    // Kiji: the table shows only the summary (versionSummary.ts), not the content.
+    select: VERSION_SUMMARY_SELECT,
     sort,
     user,
   })

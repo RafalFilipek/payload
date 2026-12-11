@@ -25,6 +25,7 @@ import { getSchemaMap } from '../../utilities/getSchemaMap.js'
 import { fetchLatestVersion, fetchVersion, fetchVersions } from '../Versions/fetchVersions.js'
 import { fetchVersionAuthors, showsVersionAuthors } from '../Versions/versionAuthors.js'
 import { getVersionLabel } from '../Versions/VersionPillLabel/getVersionLabel.js'
+import { VERSION_SUMMARY_SELECT, versionSummary } from '../Versions/versionSummary.js'
 import { getFileComparison } from './FileComparison/getFileComparison.js'
 import { RenderDiff } from './RenderFieldsToDiff/index.js'
 
@@ -101,6 +102,8 @@ export async function VersionView(props: DocumentViewServerProps) {
       overrideAccess: false,
       parentID: id,
       req,
+      // Kiji: only a comparison option then, so only its summary (versionSummary.ts).
+      select: versionFromIDFromParams ? VERSION_SUMMARY_SELECT : undefined,
       sort: '-updatedAt',
       user,
       where: {
@@ -136,6 +139,7 @@ export async function VersionView(props: DocumentViewServerProps) {
           overrideAccess: false,
           parentID: id,
           req,
+          select: VERSION_SUMMARY_SELECT,
           status: 'published',
           user,
         })
@@ -150,6 +154,7 @@ export async function VersionView(props: DocumentViewServerProps) {
           overrideAccess: false,
           parentID: id,
           req,
+          select: VERSION_SUMMARY_SELECT,
           status: 'draft',
           user,
         })
@@ -167,6 +172,7 @@ export async function VersionView(props: DocumentViewServerProps) {
           overrideAccess: false,
           parentID: id,
           req,
+          select: VERSION_SUMMARY_SELECT,
           sort: '-updatedAt',
           user,
           where: {
@@ -307,7 +313,8 @@ export async function VersionView(props: DocumentViewServerProps) {
     return (
       <VersionPillLabel
         currentlyPublishedVersion={currentlyPublishedVersion}
-        doc={doc}
+        // Kiji: the label needs the summary only; the whole version went to the browser.
+        doc={versionSummary(doc)}
         key={doc.id}
         labelFirst={true}
         labelOverride={labelOverride}
