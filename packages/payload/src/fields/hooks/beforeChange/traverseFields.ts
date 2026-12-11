@@ -4,6 +4,7 @@ import type { SanitizedGlobalConfig } from '../../../globals/config/types.js'
 import type { RequestContext } from '../../../index.js'
 import type { FieldOperation, JsonObject, PayloadRequest } from '../../../types/index.js'
 import type { Field, TabAsField } from '../../config/types.js'
+import type { ValidationDataCache } from './validationDataCache.js'
 
 import { promise } from './promise.js'
 
@@ -59,6 +60,7 @@ type Args = {
   skipHooks?: boolean
   skipValidation?: boolean
   submittedTopLevelFieldNames?: ReadonlySet<string>
+  validationDataCache?: ValidationDataCache
 }
 
 /**
@@ -98,6 +100,7 @@ export const traverseFields = async ({
   skipHooks,
   skipValidation,
   submittedTopLevelFieldNames,
+  validationDataCache,
 }: Args): Promise<void> => {
   const promises: Promise<void>[] = []
 
@@ -134,6 +137,7 @@ export const traverseFields = async ({
         skipHooks: skipHooks!,
         skipValidation: skipValidation!,
         submittedTopLevelFieldNames,
+        validationDataCache,
       }),
     )
   })

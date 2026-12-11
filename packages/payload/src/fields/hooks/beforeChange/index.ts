@@ -9,6 +9,7 @@ import { deepCopyObjectSimple } from '../../../utilities/deepCopyObject.js'
 import { sanitizeUpdateData } from '../../../utilities/sanitizeUpdateData.js'
 import { recordNewDoc } from '../../baseFields/authorship/index.js'
 import { traverseFields } from './traverseFields.js'
+import { createValidationDataCache } from './validationDataCache.js'
 
 export type Args<T extends JsonObject> = {
   collection: null | SanitizedCollectionConfig
@@ -95,6 +96,8 @@ export const beforeChange = async <T extends JsonObject>({
     skipHooks,
     skipValidation,
     submittedTopLevelFieldNames,
+    // Digit: one cache of the merged data validators get, for this whole operation (validationDataCache.ts).
+    validationDataCache: createValidationDataCache(),
   })
 
   if (errors.length > 0) {

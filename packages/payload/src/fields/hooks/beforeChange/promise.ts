@@ -7,7 +7,6 @@ import type { Block, Field, TabAsField, Validate } from '../../config/types.js'
 
 import { MissingEditorProp } from '../../../errors/index.js'
 import { type RequestContext, validateBlocksFilterOptions } from '../../../index.js'
-import { deepMergeWithSourceArrays } from '../../../utilities/deepMerge.js'
 import { getTranslatedLabel } from '../../../utilities/getTranslatedLabel.js'
 import { isolateObjectProperty } from '../../../utilities/isolateObjectProperty.js'
 import { fieldAffectsData, fieldShouldBeLocalized, tabHasName } from '../../config/types.js'
@@ -15,6 +14,11 @@ import { getFieldPaths } from '../../getFieldPaths.js'
 import { flattenValidationData } from './flattenValidationData.js'
 import { getExistingRowDoc } from './getExistingRowDoc.js'
 import { traverseFields } from './traverseFields.js'
+import {
+  invalidateValidationData,
+  mergeForValidation,
+  type ValidationDataCache,
+} from './validationDataCache.js'
 
 function buildFieldLabel(parentLabel: string, label: string | undefined): string {
   if (!label) {
@@ -65,6 +69,7 @@ type Args = {
   skipHooks: boolean
   skipValidation: boolean
   submittedTopLevelFieldNames?: ReadonlySet<string>
+  validationDataCache?: ValidationDataCache
 }
 
 // This function is responsible for the following actions, in order:
@@ -106,6 +111,7 @@ export const promise = async ({
   skipHooks,
   skipValidation,
   submittedTopLevelFieldNames,
+  validationDataCache,
 }: Args): Promise<void> => {
   const { indexPath, path, schemaPath } = getFieldPaths({
     field,
@@ -155,6 +161,9 @@ export const promise = async ({
     // Execute hooks
     if (!skipHooks && 'hooks' in field && field.hooks?.beforeChange) {
       for (const hook of field.hooks.beforeChange) {
+        // Digit: a hook may change `data` or `siblingData`: merges built for validators before it
+        // started or before it ended are not reused (validationDataCache.ts).
+        invalidateValidationData(validationDataCache)
         const hookedValue = await hook({
           blockData,
           collection,
@@ -177,6 +186,7 @@ export const promise = async ({
           siblingFields: siblingFields!,
           value: siblingData[field.name],
         })
+        invalidateValidationData(validationDataCache)
 
         if (hookedValue !== undefined) {
           siblingData[field.name] = hookedValue
@@ -242,8 +252,10 @@ export const promise = async ({
       let validationResult: string | true = true
       let failedLocale: string | undefined
 
-      const validationData = deepMergeWithSourceArrays<JsonObject>(doc, data)
-      const validationSiblingData = deepMergeWithSourceArrays<JsonObject>(siblingDoc, siblingData)
+      // Digit: built once per operation and reused by every field until something changes the data,
+      // instead of a full copy of the document per validated field (validationDataCache.ts).
+      const validationData = mergeForValidation(validationDataCache, doc, data)
+      const validationSiblingData = mergeForValidation(validationDataCache, siblingDoc, siblingData)
 
       for (const { locale, value } of localizedValuesToValidate) {
         // Scope `req.locale` to the locale being validated without mutating the shared request.
@@ -457,6 +469,7 @@ export const promise = async ({
               skipHooks,
               skipValidation: skipValidationFromHere,
               submittedTopLevelFieldNames,
+              validationDataCache,
             }),
           )
         })
@@ -539,6 +552,7 @@ export const promise = async ({
                 skipHooks,
                 skipValidation: skipValidationFromHere,
                 submittedTopLevelFieldNames,
+                validationDataCache,
               }),
             )
           }
@@ -587,6 +601,7 @@ export const promise = async ({
         skipHooks,
         skipValidation: skipValidationFromHere,
         submittedTopLevelFieldNames,
+        validationDataCache,
       })
 
       break
@@ -602,10 +617,14 @@ export const promise = async ({
       if (isNamedGroup) {
         if (typeof siblingData[field.name] !== 'object') {
           siblingData[field.name] = {}
+          // Digit: the data changed, see validationDataCache.ts.
+          invalidateValidationData(validationDataCache)
         }
 
         if (typeof siblingDoc[field.name] !== 'object') {
           siblingDoc[field.name] = {}
+          // Digit: the data changed, see validationDataCache.ts.
+          invalidateValidationData(validationDataCache)
         }
 
         if (typeof siblingDocWithLocales![field.name] !== 'object') {
@@ -613,10 +632,14 @@ export const promise = async ({
         }
         if (typeof siblingData[field.name] !== 'object') {
           siblingData[field.name] = {}
+          // Digit: the data changed, see validationDataCache.ts.
+          invalidateValidationData(validationDataCache)
         }
 
         if (typeof siblingDoc[field.name] !== 'object') {
           siblingDoc[field.name] = {}
+          // Digit: the data changed, see validationDataCache.ts.
+          invalidateValidationData(validationDataCache)
         }
 
         if (typeof siblingDocWithLocales![field.name] !== 'object') {
@@ -662,6 +685,7 @@ export const promise = async ({
         skipHooks,
         skipValidation: skipValidationFromHere,
         submittedTopLevelFieldNames,
+        validationDataCache,
       })
 
       break
@@ -674,6 +698,8 @@ export const promise = async ({
         siblingData[field.name][0] !== null &&
         siblingData[field.name][1] !== null
       ) {
+        // Digit: the data changed, see validationDataCache.ts.
+        invalidateValidationData(validationDataCache)
         siblingData[field.name] = {
           type: 'Point',
           coordinates: [
@@ -699,6 +725,8 @@ export const promise = async ({
 
       if (!skipHooks && editor?.hooks?.beforeChange?.length) {
         for (const hook of editor.hooks.beforeChange) {
+          // Digit: see the field hooks above.
+          invalidateValidationData(validationDataCache)
           const hookedValue = await hook({
             collection,
             context,
@@ -731,6 +759,7 @@ export const promise = async ({
             skipValidation: skipValidationFromHere,
             value: siblingData[field.name],
           })
+          invalidateValidationData(validationDataCache)
 
           if (hookedValue !== undefined) {
             siblingData[field.name] = hookedValue
@@ -751,10 +780,14 @@ export const promise = async ({
       if (isNamedTab) {
         if (typeof siblingData[field.name] !== 'object') {
           siblingData[field.name] = {}
+          // Digit: the data changed, see validationDataCache.ts.
+          invalidateValidationData(validationDataCache)
         }
 
         if (typeof siblingDoc[field.name] !== 'object') {
           siblingDoc[field.name] = {}
+          // Digit: the data changed, see validationDataCache.ts.
+          invalidateValidationData(validationDataCache)
         }
 
         if (typeof siblingDocWithLocales![field.name] !== 'object') {
@@ -801,6 +834,7 @@ export const promise = async ({
         skipHooks,
         skipValidation: skipValidationFromHere,
         submittedTopLevelFieldNames,
+        validationDataCache,
       })
 
       break
@@ -839,6 +873,7 @@ export const promise = async ({
         skipHooks,
         skipValidation: skipValidationFromHere,
         submittedTopLevelFieldNames,
+        validationDataCache,
       })
 
       break
