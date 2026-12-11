@@ -1,3 +1,6 @@
+import crypto from 'crypto'
+import fs from 'fs'
+
 import type { FetchAPIFileUploadOptions } from '../../config/types.js'
 import type { FileShape } from './index.js'
 
@@ -38,7 +41,6 @@ const moveFromBuffer: MoveFile = (filePath, options, fileUploadOptions) => (reso
 type FileFactoryOptions = {
   buffer: Buffer
   encoding: string
-  hash: Buffer | string
   mimetype: string
   name: string
   size: number
@@ -56,11 +58,11 @@ export const fileFactory: FileFactory = (options, fileUploadOptions) => {
   // if (!fileUploadOptions.useTempFiles && !options.buffer.length) return;
 
   // Create and return file object.
-  return {
+  const file: FileShape = {
     name: options.name,
     data: options.buffer,
     encoding: options.encoding,
-    md5: options.hash,
+    md5: '',
     mimetype: options.mimetype,
     mv: (filePath: string, callback) => {
       // Define a proper move function.
@@ -77,4 +79,24 @@ export const fileFactory: FileFactory = (options, fileUploadOptions) => {
     tempFilePath: options.tempFilePath,
     truncated: options.truncated,
   }
+  // Digit: the MD5 of the file, computed on the first read (it cost about 1.5 ms per MB of every
+  // upload and nothing in Payload reads it). Not enumerable, so the copies Payload makes of the file
+  // object (`{ ...file }`) do not compute it.
+  let md5: string | undefined
+  Object.defineProperty(file, 'md5', {
+    configurable: true,
+    enumerable: false,
+    get: () => {
+      md5 ??= crypto
+        .createHash('md5')
+        .update(
+          options.buffer?.length || !options.tempFilePath
+            ? (options.buffer ?? Buffer.alloc(0))
+            : fs.readFileSync(options.tempFilePath),
+        )
+        .digest('hex')
+      return md5
+    },
+  })
+  return file
 }

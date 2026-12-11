@@ -1,4 +1,5 @@
-import crypto from 'crypto'
+// Digit: no MD5 while the file streams in. Nothing in Payload reads it; `md5` of the uploaded file is
+// computed when something asks for it (fileFactory.ts).
 import fs, { WriteStream } from 'fs'
 import path from 'path'
 
@@ -16,7 +17,6 @@ type Handler = (
   dataHandler: (data: Buffer) => Promise<void> | void
   getFilePath: () => string
   getFileSize: () => number
-  getHash: () => string
   getWritePromise: () => Promise<boolean>
 }
 
@@ -26,7 +26,6 @@ export const tempFileHandler: Handler = (options, fieldname, filename) => {
 
   debugLog(options, `Temporary file path is ${tempFilePath}`)
 
-  const hash = crypto.createHash('md5')
   let fileSize = 0
   let completed = false
 
@@ -69,7 +68,6 @@ export const tempFileHandler: Handler = (options, fieldname, filename) => {
         return
       }
       const ready = writeStream.write(data)
-      hash.update(data)
       fileSize += data.length
       debugLog(options, `Uploading ${fieldname}->${filename}, bytes:${fileSize}...`)
       if (!ready) {
@@ -78,14 +76,12 @@ export const tempFileHandler: Handler = (options, fieldname, filename) => {
     },
     getFilePath: () => tempFilePath,
     getFileSize: () => fileSize,
-    getHash: () => hash.digest('hex'),
     getWritePromise: () => writePromise,
   }
 }
 
 export const memHandler: Handler = (options, fieldname, filename) => {
   const buffers: Buffer[] = []
-  const hash = crypto.createHash('md5')
   let fileSize = 0
   let completed = false
 
@@ -109,13 +105,11 @@ export const memHandler: Handler = (options, fieldname, filename) => {
         return
       }
       buffers.push(data)
-      hash.update(data)
       fileSize += data.length
       debugLog(options, `Uploading ${fieldname}->${filename}, bytes:${fileSize}...`)
     },
     getFilePath: () => '',
     getFileSize: () => fileSize,
-    getHash: () => hash.digest('hex'),
     getWritePromise: () => Promise.resolve(true),
   }
 }

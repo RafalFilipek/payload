@@ -151,7 +151,6 @@ export const processMultipart: ProcessMultipart = async ({ options, request }) =
             name: filename,
             buffer,
             encoding,
-            hash: handler.getHash(),
             mimetype,
             size,
             tempFilePath: handler.getFilePath(),
