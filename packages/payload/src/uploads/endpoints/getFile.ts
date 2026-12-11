@@ -25,7 +25,37 @@ import { handleDynamicFileRequest } from '../transformers/handleDynamicFileReque
 import { resolveUploadDocument } from '../transformers/resolveUploadDocument.js'
 import { uploadContentSecurityPolicy } from '../uploadContentSecurityPolicy.js'
 
+// Digit: a file asked for with the panel's cache tag (`?<updatedAt>`, `upload.cacheTags`, on by default)
+// can be kept by the browser: the tag changes with every save of the document, so the address of a
+// changed file changes too. Without a cache header the browser downloads every thumbnail again on
+// every list view, and each download is an authenticated request with a database read.
+const CACHE_TAGGED_FILE = 'private, max-age=31536000, immutable'
+
+/** The request carries only the panel's cache tag: one query key that is a date, with no value. */
+const isCacheTagRequest = (req: PayloadRequest): boolean => {
+  const params = req.searchParams
+  if (!params || params.size !== 1) {
+    return false
+  }
+  const [[key, value]] = [...params] as [[string, string]]
+  return value === '' && /^\d{4}-\d{2}-\d{2}T/.test(key) && !Number.isNaN(Date.parse(key))
+}
+
 export const getFileHandler: PayloadHandler = async (req) => {
+  const response = await getFileResponse(req)
+  if (response.status !== 200 || response.headers.has('Cache-Control') || !isCacheTagRequest(req)) {
+    return response
+  }
+  const headers = new Headers(response.headers)
+  headers.set('Cache-Control', CACHE_TAGGED_FILE)
+  return new Response(response.body, {
+    headers,
+    status: response.status,
+    statusText: response.statusText,
+  })
+}
+
+const getFileResponse = async (req: PayloadRequest): Promise<Response> => {
   const collection = getRequestCollection(req)
 
   const filename = req.routeParams?.filename as string
