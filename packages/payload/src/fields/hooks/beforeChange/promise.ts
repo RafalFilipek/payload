@@ -16,7 +16,7 @@ import { getExistingRowDoc } from './getExistingRowDoc.js'
 import { traverseFields } from './traverseFields.js'
 import {
   invalidateValidationData,
-  mergeForValidation,
+  lazyMergeForValidation,
   type ValidationDataCache,
 } from './validationDataCache.js'
 
@@ -253,9 +253,14 @@ export const promise = async ({
       let failedLocale: string | undefined
 
       // Digit: built once per operation and reused by every field until something changes the data,
-      // instead of a full copy of the document per validated field (validationDataCache.ts).
-      const validationData = mergeForValidation(validationDataCache, doc, data)
-      const validationSiblingData = mergeForValidation(validationDataCache, siblingDoc, siblingData)
+      // instead of a full copy of the document per validated field (validationDataCache.ts), and only
+      // when the validator reads it: most validators read only the value.
+      const validationData = lazyMergeForValidation(validationDataCache, doc, data)
+      const validationSiblingData = lazyMergeForValidation(
+        validationDataCache,
+        siblingDoc,
+        siblingData,
+      )
 
       for (const { locale, value } of localizedValuesToValidate) {
         // Scope `req.locale` to the locale being validated without mutating the shared request.
@@ -278,26 +283,37 @@ export const promise = async ({
                   : blockData,
               data: flattenValidationData({
                 config: req.payload.config,
-                data: validationData,
+                data: validationData(),
                 fields: (collection?.fields || global?.fields)!,
                 locale,
               }),
               siblingData: flattenValidationData({
                 config: req.payload.config,
-                data: validationSiblingData,
+                data: validationSiblingData(),
                 fields: siblingFields!,
                 locale,
                 parentIsLocalized,
               }),
             }
-          : { blockData, data: validationData, siblingData: validationSiblingData }
+          : {
+              blockData,
+              get data() {
+                return validationData()
+              },
+              get siblingData() {
+                return validationSiblingData()
+              },
+            }
 
         validationResult = await validateFn(value as never, {
           ...field,
           id,
           blockData: localeContext.blockData!,
           collectionSlug: collection?.slug,
-          data: localeContext.data,
+          // Digit: read when the validator reads it (lazyMergeForValidation).
+          get data() {
+            return localeContext.data
+          },
           event: 'submit',
           // @ts-expect-error generic validation options cannot infer JSON fields
           jsonError,
@@ -309,7 +325,9 @@ export const promise = async ({
             ? (siblingDoc[field.name] as JsonObject)?.[locale]
             : siblingDoc[field.name],
           req: validationReq,
-          siblingData: localeContext.siblingData,
+          get siblingData() {
+            return localeContext.siblingData
+          },
         })
 
         if (typeof validationResult === 'string') {

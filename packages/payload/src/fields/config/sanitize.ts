@@ -364,8 +364,16 @@ export const sanitizeField = ({
       } else {
         const defaultValidate = validations[field.type as keyof typeof validations]
         if (defaultValidate) {
+          // Digit: the options' getters stay getters (`data` and `siblingData` are merged only when a
+          // validator reads them, fields/hooks/beforeChange/validationDataCache.ts); a spread read them.
           field.validate = (val: any, options: any) =>
-            defaultValidate(val, { ...field, ...options })
+            defaultValidate(
+              val,
+              Object.defineProperties(
+                { ...field },
+                Object.getOwnPropertyDescriptors(options),
+              ) as any,
+            )
         } else {
           field.validate = (): true => true
         }

@@ -48,3 +48,19 @@ export function mergeForValidation(
   cache.merges.set(source, { epoch: cache.epoch, target, value })
   return value
 }
+
+// Digit: the same merge, built when it is first asked for and kept for the rest of that validation:
+// most validators (text, number, required, Lexical) never read `data` or `siblingData`.
+export function lazyMergeForValidation(
+  cache: undefined | ValidationDataCache,
+  target: JsonObject,
+  source: JsonObject,
+): () => JsonObject {
+  let value: JsonObject | undefined
+  return () => {
+    if (value === undefined) {
+      value = mergeForValidation(cache, target, source)
+    }
+    return value
+  }
+}
