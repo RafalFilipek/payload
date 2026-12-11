@@ -29,8 +29,27 @@ type Doc = Record<string, unknown>
 const nativeOf = (adapter: MongooseAdapter, Model: MongooseModel<any>) =>
   adapter.connection.db!.collection(Model.collection.collectionName)
 
-const castFilter = (Model: MongooseModel<any>, query: Record<string, unknown>) =>
-  Model.find(query).cast(Model)
+type MongooseQueryInternals = {
+  _applyPaths: () => void
+  _fields?: Record<string, unknown>
+}
+
+/**
+ * The filter and projection exactly as Mongoose would send them: the filter cast to the schema, and
+ * the projection with what Mongoose adds to it (the blockType of a blocks row, a block being an
+ * embedded discriminator; schema paths with `select: false` left out).
+ */
+function mongooseRequest(
+  Model: MongooseModel<any>,
+  query: Record<string, unknown>,
+  projection: unknown,
+): { filter: Record<string, unknown>; projection?: Record<string, unknown> } {
+  const mQuery = Model.find(query, nonEmpty(projection) ? projection : undefined)
+  const filter = mQuery.cast(Model)
+  const internals = mQuery as unknown as MongooseQueryInternals
+  internals._applyPaths()
+  return nonEmpty(internals._fields) ? { filter, projection: internals._fields } : { filter }
+}
 
 function decodeAll(adapter: MongooseAdapter, fields: Fields, bufs: Buffer[]): Doc[] {
   return bufs.map((buf) => {
@@ -61,6 +80,8 @@ type RawOptions = {
 const nonEmpty = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && Object.keys(value as object).length > 0
 
+const FIND_OPTIONS = new Set(['collation', 'limit', 'session', 'skip'])
+
 /**
  * A stand-in for the Mongoose query mongoose-paginate-v2 builds (its `customFind` option): paginate
  * keeps counting and building the page meta, only the documents come from the stored bytes.
@@ -69,17 +90,35 @@ export function rawFindQuery(adapter: MongooseAdapter, Model: MongooseModel<any>
   return function (
     query: Record<string, unknown>,
     projection: Record<string, unknown> | undefined,
-    options: { collation?: CollationOptions; session?: ClientSession | null } = {},
+    options: {
+      collation?: CollationOptions
+      limit?: number
+      session?: ClientSession | null
+      skip?: number
+    } = {},
   ) {
+    const unknown = Object.keys(options).filter((key) => !FIND_OPTIONS.has(key))
+    if (unknown.length > 0) {
+      throw new Error(`rawFindQuery does not take the find options ${unknown.join(', ')}`)
+    }
     const opts: RawOptions = { raw: true }
+    // Mongoose's find takes limit and skip from the options too; paginate passes them there when
+    // pagination is off (version housekeeping skips the versions it keeps this way).
+    if (options.limit) {
+      opts.limit = options.limit
+    }
+    if (options.skip) {
+      opts.skip = options.skip
+    }
     if (options.session) {
       opts.session = options.session
     }
     if (options.collation) {
       opts.collation = options.collation
     }
-    if (nonEmpty(projection)) {
-      opts.projection = projection
+    const request = mongooseRequest(Model, query, projection)
+    if (request.projection) {
+      opts.projection = request.projection
     }
     const q = {
       allowDiskUse() {
@@ -88,7 +127,7 @@ export function rawFindQuery(adapter: MongooseAdapter, Model: MongooseModel<any>
       },
       exec: async (): Promise<Doc[]> => {
         const bufs = (await nativeOf(adapter, Model)
-          .find(castFilter(Model, query), opts as never)
+          .find(request.filter, opts as never)
           .toArray()) as unknown as Buffer[]
         return decodeAll(adapter, fields, bufs)
       },
@@ -144,11 +183,12 @@ export async function rawFindOne(
   if (session) {
     opts.session = session
   }
-  if (nonEmpty(projection)) {
-    opts.projection = projection
+  const request = mongooseRequest(Model, query, projection)
+  if (request.projection) {
+    opts.projection = request.projection
   }
   const buf = (await nativeOf(adapter, Model).findOne(
-    castFilter(Model, query),
+    request.filter,
     opts as never,
   )) as unknown as Buffer | null
   return buf ? decodeAll(adapter, fields, [buf])[0]! : null
