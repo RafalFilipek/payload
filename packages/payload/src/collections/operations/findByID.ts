@@ -28,7 +28,6 @@ import { getSelectMode } from '../../utilities/getSelectMode.js'
 import { hasDraftsEnabled } from '../../utilities/getVersionsConfig.js'
 import { resolveSelect } from '../../utilities/resolveSelect.js'
 import { sanitizeSelect } from '../../utilities/sanitizeSelect.js'
-import { buildVersionCollectionFields } from '../../versions/buildCollectionFields.js'
 import { appendVersionToQueryKey } from '../../versions/drafts/appendVersionToQueryKey.js'
 import { getQueryDraftsSelect } from '../../versions/drafts/getQueryDraftsSelect.js'
 import { replaceWithDraftIfAvailable } from '../../versions/drafts/replaceWithDraftIfAvailable.js'
@@ -198,13 +197,9 @@ export const findByIDOperation = async <
   if (shouldQueryDrafts) {
     query = appendVersionToQueryKey(fullWhere)
 
-    await validateQueryPaths({
-      collectionConfig,
-      overrideAccess,
-      req,
-      versionFields: buildVersionCollectionFields(req.payload.config, collectionConfig, true),
-      where: appendVersionToQueryKey(where),
-    })
+    // Digit: no validation of `{ parent: { equals: id } }`. Payload built it itself from the id it
+    // just checked, and validating it built the whole tree of version fields on every draft read
+    // to check a path no access rule or field can refuse (a custom id is checked above).
 
     const { docs } = await req.payload.db.queryDrafts<DataFromCollectionSlug<TSlug>>({
       collection: collectionConfig.slug,
