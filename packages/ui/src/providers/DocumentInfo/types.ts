@@ -14,6 +14,7 @@ import type {
 
 import React from 'react'
 
+import type { EditViewStatePacking } from '../../forms/editViewState/index.js'
 import type { GetDocPermissions } from './useGetDocPermissions.js'
 
 /**
@@ -53,6 +54,8 @@ export type DocumentInfoProps = {
   readonly id?: number | string
   readonly initialData?: Data
   readonly initialState?: FormState
+  /** Digit: how the edit view packed `initialState` (forms/editViewState). */
+  readonly initialStatePacking?: EditViewStatePacking
   readonly isEditing?: boolean
   readonly isLocked: boolean
   readonly isTrashed?: boolean

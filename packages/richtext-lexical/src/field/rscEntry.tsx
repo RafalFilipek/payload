@@ -26,6 +26,63 @@ import { RichTextField } from '../exports/client/index.js'
 import { buildInitialState } from '../utilities/buildInitialState.js'
 import { initLexicalFeatures } from '../utilities/initLexicalFeatures.js'
 
+type AdminFromArgs = LexicalEditorArgs['admin']
+
+const buildClientAdmin = (
+  adminFromArgs: AdminFromArgs,
+  i18n: Parameters<typeof getTranslation>[1],
+): LexicalFieldAdminClientProps => {
+  const placeholderFromArgs = adminFromArgs?.placeholder
+  const placeholder = placeholderFromArgs ? getTranslation(placeholderFromArgs, i18n) : undefined
+  const admin: LexicalFieldAdminClientProps = {}
+  if (placeholder) {
+    admin.placeholder = placeholder
+  }
+  if (adminFromArgs?.hideGutter) {
+    admin.hideGutter = true
+  }
+  if (adminFromArgs?.hideInsertParagraphAtEnd) {
+    admin.hideInsertParagraphAtEnd = true
+  }
+  if (adminFromArgs?.hideAddBlockButton) {
+    admin.hideAddBlockButton = true
+  }
+  if (adminFromArgs?.hideDraggableBlockElement) {
+    admin.hideDraggableBlockElement = true
+  }
+  return admin
+}
+
+// Digit: every rich text field of one editor gets the same `admin` object in one language, built once
+// (cached by the editor's admin config and the language of the panel). React Flight sends an object it
+// has already sent as a short reference, so a page with hundreds of rich text fields carries it once
+// instead of once per field. Frozen: it is shared, nobody may change it.
+const clientAdminCache = new WeakMap<
+  object,
+  Map<string | undefined, LexicalFieldAdminClientProps>
+>()
+
+const clientAdmin = (
+  adminFromArgs: AdminFromArgs,
+  i18n: Parameters<typeof getTranslation>[1],
+): LexicalFieldAdminClientProps => {
+  if (!adminFromArgs || typeof adminFromArgs !== 'object') {
+    return buildClientAdmin(adminFromArgs, i18n)
+  }
+  let byLanguage = clientAdminCache.get(adminFromArgs)
+  if (!byLanguage) {
+    byLanguage = new Map()
+    clientAdminCache.set(adminFromArgs, byLanguage)
+  }
+  const language = i18n?.language
+  let admin = byLanguage.get(language)
+  if (!admin) {
+    admin = Object.freeze(buildClientAdmin(adminFromArgs, i18n))
+    byLanguage.set(language, admin)
+  }
+  return admin
+}
+
 export const RscEntryLexicalField: React.FC<
   {
     sanitizedEditorConfig: SanitizedServerEditorConfig
@@ -77,27 +134,7 @@ export const RscEntryLexicalField: React.FC<
     })
   }
 
-  const placeholderFromArgs = args.admin?.placeholder
-  const placeholder = placeholderFromArgs
-    ? getTranslation(placeholderFromArgs, args.i18n)
-    : undefined
-
-  const admin: LexicalFieldAdminClientProps = {}
-  if (placeholder) {
-    admin.placeholder = placeholder
-  }
-  if (args.admin?.hideGutter) {
-    admin.hideGutter = true
-  }
-  if (args.admin?.hideInsertParagraphAtEnd) {
-    admin.hideInsertParagraphAtEnd = true
-  }
-  if (args.admin?.hideAddBlockButton) {
-    admin.hideAddBlockButton = true
-  }
-  if (args.admin?.hideDraggableBlockElement) {
-    admin.hideDraggableBlockElement = true
-  }
+  const admin = clientAdmin(args.admin, args.i18n)
 
   const props: LexicalRichTextFieldProps = {
     clientFeatures,

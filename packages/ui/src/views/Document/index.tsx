@@ -24,6 +24,7 @@ import {
   LivePreviewProvider,
 } from '../../exports/client/index.js'
 /* eslint-enable payload/no-imports-from-exports-dir */
+import { packEditViewState } from '../../forms/editViewState/index.js'
 import { packRenderedPaths } from '../../forms/renderedPaths/index.js'
 import { buildFormState } from '../../utilities/buildFormState.js'
 import { getDocPreferences } from '../../utilities/getDocPreferences.js'
@@ -413,7 +414,10 @@ export const renderDocument = async ({
   const { Description } = documentSlots
 
   // Digit: paths equal to their keys travel as `true` (forms/renderedPaths); the browser turns them back.
-  const clientFormState = packRenderedPaths(formState)
+  // Digit: and without what the browser rebuilds exactly (forms/editViewState); `initialStatePacking` says how.
+  const { packing: initialStatePacking, state: clientFormState } = packEditViewState(
+    packRenderedPaths(formState),
+  )
 
   const clientProps: DocumentViewClientProps = {
     formState: clientFormState,
@@ -459,6 +463,7 @@ export const renderDocument = async ({
         id={id}
         initialData={doc}
         initialState={clientFormState}
+        initialStatePacking={initialStatePacking}
         isEditing={isEditing}
         isLocked={isLocked}
         isTrashed={isTrashedDoc}

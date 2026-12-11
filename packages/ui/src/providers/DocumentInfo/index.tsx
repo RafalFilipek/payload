@@ -7,6 +7,7 @@ import React, { createContext, use, useCallback, useEffect, useMemo, useRef, use
 
 import type { DocumentInfoContext, DocumentInfoProps, SaveUploadProgress } from './types.js'
 
+import { unpackEditViewState } from '../../forms/editViewState/index.js'
 import { unpackRenderedPaths } from '../../forms/renderedPaths/index.js'
 import { useControllableState } from '../../hooks/useControllableState.js'
 import { useAuth } from '../../providers/Auth/index.js'
@@ -42,6 +43,7 @@ const DocumentInfo: React.FC<
     hasScheduledPublish: hasScheduledPublishFromProps,
     initialData,
     initialState,
+    initialStatePacking,
     isLocked: isLockedFromProps,
     lastUpdateTime: lastUpdateTimeFromProps,
     mostRecentVersionIsAutosaved: mostRecentVersionIsAutosavedFromProps,
@@ -138,8 +140,12 @@ const DocumentInfo: React.FC<
   const locale = currentLocale?.code
   const { localeIsLoading } = useLocaleLoading()
 
-  // Digit: the server sends paths equal to their keys as `true` (forms/renderedPaths).
-  const unpackedInitialState = useMemo(() => unpackRenderedPaths(initialState), [initialState])
+  // Digit: the server sends paths equal to their keys as `true` (forms/renderedPaths), and the edit view
+  // leaves out what is rebuilt here exactly (forms/editViewState).
+  const unpackedInitialState = useMemo(
+    () => unpackEditViewState(unpackRenderedPaths(initialState), initialStatePacking),
+    [initialState, initialStatePacking],
+  )
 
   const isInitializing = useMemo(
     () => initialState === undefined || initialData === undefined || localeIsLoading,
