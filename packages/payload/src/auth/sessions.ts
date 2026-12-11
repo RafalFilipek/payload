@@ -68,8 +68,10 @@ export const addSessionToUser = async ({
     await payload.db.updateOne({
       id: user.id,
       collection: collectionConfig.slug,
+      // Digit: write only the list of sessions, not the user read before: a whole-user write put back
+      // fields (role, password hash) that another request changed meanwhile.
       data: {
-        ...user,
+        sessions: user.sessions,
         // Prevent updatedAt from being updated when only adding a session
         updatedAt: null,
       },
@@ -129,9 +131,8 @@ export const extendSession = async ({
   await req.payload.db.updateOne({
     id: user.id,
     collection: collectionConfig.slug,
+    // Digit: only the sessions (see addSessionToUser); a token refresh wrote the whole user back.
     data: {
-      ...user,
-      // Prevent updatedAt from being updated when only extending a session
       sessions: removeExpiredSessions(user.sessions!),
       updatedAt: null,
     },
@@ -159,10 +160,11 @@ export const revokeSession = async ({
 
   if (collectionConfig.auth.useSessions && user && user.sessions?.length) {
     user.sessions = user.sessions.filter((session) => session.id !== sid)
+    // Digit: only the sessions (see addSessionToUser).
     await payload.db.updateOne({
       id: user.id,
       collection: collectionConfig.slug,
-      data: user,
+      data: { sessions: user.sessions, updatedAt: null },
       req,
       returning: false,
     })

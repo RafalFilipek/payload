@@ -81,13 +81,12 @@ export const logoutOperation = async (incomingArgs: Arguments): Promise<boolean>
         userWithSessions.sessions = sessionsAfterLogout
       }
 
-      // Prevent updatedAt from being updated when only removing a session
-      ;(userWithSessions as any).updatedAt = null
-
+      // Digit: write only the sessions, not the whole user read above (it put back a role or a
+      // password changed meanwhile). updatedAt: null keeps updatedAt when only removing a session.
       await req.payload.db.updateOne({
         id: user.id,
         collection: collectionConfig.slug,
-        data: userWithSessions,
+        data: { sessions: userWithSessions.sessions, updatedAt: null },
         req,
         returning: false,
       })

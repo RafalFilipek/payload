@@ -144,7 +144,8 @@ export const incrementLoginAttempts = async ({
         await payload.db.updateOne({
           id: user.id,
           collection: collection.slug,
-          data: user,
+          // Digit: only the sessions and updatedAt, not the whole user read before the login.
+          data: { sessions: user.sessions, updatedAt: user.updatedAt },
           returning: false,
         })
       }
