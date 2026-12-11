@@ -604,6 +604,7 @@ export const trTranslations: DefaultTranslationsObject = {
     yes: 'Evet',
   },
   hierarchy: {
+    allowedTypesDescription: 'Bu öğenin içerebileceği koleksiyon türlerini seçin',
     folderLocation: 'Klasör konumu',
     goTo: '"{{name}}" öğesine gidin',
     itemsMovedTo: "{{title}} {{destination}}'ye taşındı",
