@@ -12,6 +12,7 @@ import { buildJoinAggregation } from './utilities/buildJoinAggregation.js'
 import { buildProjectionFromSelect } from './utilities/buildProjectionFromSelect.js'
 import { getCollection } from './utilities/getEntity.js'
 import { getSession } from './utilities/getSession.js'
+import { DECODED, rawFindQuery, rawReadEnabled } from './utilities/rawRead.js'
 import { resolveJoins } from './utilities/resolveJoins.js'
 import { transform } from './utilities/transform.js'
 
@@ -171,6 +172,12 @@ export const find: Find = async function find(
       useEstimatedCount: paginationOptions.useEstimatedCount,
     })
   } else {
+    // Digit: the documents come from the stored bytes in one pass (utilities/rawRead.ts).
+    if (rawReadEnabled(this)) {
+      const model = Model as unknown as Record<string, unknown>
+      model.__digitRawFind ??= rawFindQuery(this, Model, collectionConfig.fields)
+      ;(paginationOptions as Record<string, unknown>).customFind = '__digitRawFind'
+    }
     result = await Model.paginate(query, paginationOptions)
   }
 
@@ -185,9 +192,10 @@ export const find: Find = async function find(
     })
   }
 
+  const docs = result.docs as Record<string, unknown>[]
   transform({
     adapter: this,
-    data: result.docs,
+    data: docs.some((doc) => DECODED.has(doc)) ? docs.filter((doc) => !DECODED.has(doc)) : docs,
     fields: collectionConfig.fields,
     operation: 'read',
   })

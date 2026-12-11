@@ -223,7 +223,7 @@ const convertRelationshipValue = ({
   return value
 }
 
-const sanitizeRelationship = ({
+export const sanitizeRelationship = ({
   adapter,
   config,
   field,

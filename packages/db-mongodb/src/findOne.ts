@@ -10,6 +10,7 @@ import { buildJoinAggregation } from './utilities/buildJoinAggregation.js'
 import { buildProjectionFromSelect } from './utilities/buildProjectionFromSelect.js'
 import { getCollection } from './utilities/getEntity.js'
 import { getSession } from './utilities/getSession.js'
+import { DECODED, rawFindOne, rawReadEnabled } from './utilities/rawRead.js'
 import { resolveJoins } from './utilities/resolveJoins.js'
 import { transform } from './utilities/transform.js'
 
@@ -65,7 +66,10 @@ export const findOne: FindOne = async function findOne(
     doc = docs[0]
   } else {
     ;(options as Record<string, unknown>).projection = projection
-    doc = await Model.findOne(query, {}, options)
+    // Digit: the document comes from the stored bytes in one pass (utilities/rawRead.ts).
+    doc = rawReadEnabled(this)
+      ? await rawFindOne(this, Model, collectionConfig.fields, query, options)
+      : await Model.findOne(query, {}, options)
   }
 
   if (doc && !this.useJoinAggregations) {
@@ -81,6 +85,10 @@ export const findOne: FindOne = async function findOne(
 
   if (!doc) {
     return null
+  }
+
+  if (DECODED.has(doc)) {
+    return doc
   }
 
   transform({ adapter: this, data: doc, fields: collectionConfig.fields, operation: 'read' })
