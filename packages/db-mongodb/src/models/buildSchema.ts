@@ -77,6 +77,38 @@ const formatDefaultValue = (field: FieldAffectingData) =>
     ? field.defaultValue
     : undefined
 
+// Digit: a relation to several collections is stored as `{ relationTo, value }`, and `index: true`
+// indexes that whole object. It serves `equals` on the whole relation, but Payload's own queries ask
+// for `x.relationTo` and `x.value` (locked documents, preferences), and those scanned the whole
+// collection. Such a field also gets an index on both keys.
+const indexPolymorphicRelation = ({
+  buildSchemaOptions,
+  field,
+  parentIsLocalized,
+  payload,
+  schema,
+}: {
+  buildSchemaOptions: BuildSchemaOptions
+  field: RelationshipField | UploadField
+  parentIsLocalized: boolean
+  payload: Payload
+  schema: Schema
+}): void => {
+  if (
+    !Array.isArray(field.relationTo) ||
+    !(field.index || buildSchemaOptions.indexSortableFields)
+  ) {
+    return
+  }
+  const paths =
+    fieldShouldBeLocalized({ field, parentIsLocalized }) && payload.config.localization
+      ? payload.config.localization.localeCodes.map((locale) => `${field.name}.${locale}`)
+      : [field.name]
+  for (const path of paths) {
+    schema.index({ [`${path}.relationTo`]: 1, [`${path}.value`]: 1 })
+  }
+}
+
 const formatBaseSchema = ({
   buildSchemaOptions,
   field,
@@ -740,6 +772,7 @@ const relationship: FieldSchemaGenerator<RelationshipField> = (
   schema.add({
     [field.name]: schemaToReturn,
   })
+  indexPolymorphicRelation({ buildSchemaOptions, field, parentIsLocalized, payload, schema })
 }
 
 const richText: FieldSchemaGenerator<RichTextField> = (
@@ -1010,6 +1043,7 @@ const upload: FieldSchemaGenerator<UploadField> = (
   schema.add({
     [field.name]: schemaToReturn,
   })
+  indexPolymorphicRelation({ buildSchemaOptions, field, parentIsLocalized, payload, schema })
 }
 
 const getSchemaGenerator = (fieldType: string): FieldSchemaGenerator | null => {
