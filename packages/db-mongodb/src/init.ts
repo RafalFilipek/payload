@@ -67,6 +67,30 @@ export const init: Init = async function init(this: MongooseAdapter) {
           schemaPath: `collection:${collection.slug}`,
         })
 
+        // Digit: every read of a document's versions filters on `parent` (and `latest`) and sorts by
+        // `updatedAt` then `createdAt`, but the version collection had single-field indexes only, so
+        // MongoDB read every version of the document and sorted them in memory to return one (the
+        // latest version on every save, trimming to `maxPerDoc`, the versions list). The drafts list
+        // reads only latest versions sorted by the collection's default sort (`-createdAt` without one,
+        // as the adapter sorts): a partial index over latest versions serves it without reading and
+        // sorting every latest version.
+        versionSchema.index({ createdAt: -1, latest: 1, parent: 1, updatedAt: -1 })
+        versionSchema.index({ createdAt: -1, parent: 1, updatedAt: -1 })
+        if (collection.versions.drafts) {
+          const defaultSort =
+            typeof collection.defaultSort === 'string' && collection.defaultSort !== ''
+              ? collection.defaultSort
+              : '-createdAt'
+          const descending = defaultSort.startsWith('-')
+          versionSchema.index(
+            {
+              [`version.${descending ? defaultSort.slice(1) : defaultSort}`]: descending ? -1 : 1,
+              createdAt: -1,
+            },
+            { partialFilterExpression: { latest: true } },
+          )
+        }
+
         versionSchema.plugin<any, PaginateOptions>(paginate, { useEstimatedCount: true }).plugin(
           getBuildQueryPlugin({
             collectionSlug: collection.slug,
