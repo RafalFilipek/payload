@@ -9,6 +9,7 @@ import { buildQuery } from './queries/buildQuery.js'
 import { buildProjectionFromSelect } from './utilities/buildProjectionFromSelect.js'
 import { getGlobal } from './utilities/getEntity.js'
 import { getSession } from './utilities/getSession.js'
+import { DECODED, rawFindOne, rawReadEnabled } from './utilities/rawRead.js'
 import { transform } from './utilities/transform.js'
 
 export const findGlobal: FindGlobal = async function findGlobal(
@@ -37,10 +38,20 @@ export const findGlobal: FindGlobal = async function findGlobal(
     session: await getSession(this, req),
   }
 
-  const doc: any = await Model.findOne(query, {}, options)
+  // Digit: the document comes from the stored bytes in one pass (utilities/rawRead.ts).
+  const doc: any = rawReadEnabled(this, globalConfig)
+    ? await rawFindOne(this, Model, globalConfig.fields, query, {
+        projection: options.select,
+        session: options.session,
+      })
+    : await Model.findOne(query, {}, options)
 
   if (!doc) {
     return null
+  }
+
+  if (DECODED.has(doc)) {
+    return doc
   }
 
   transform({

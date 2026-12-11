@@ -18,10 +18,9 @@ export const DECODED = new WeakSet<object>()
  * Whether reads of this collection take the raw path: not for a collection with join fields, whose
  * values the adapter resolves from Mongoose documents (resolveJoins) and readDecode does not cover.
  */
-export const rawReadEnabled = (
-  adapter: MongooseAdapter,
-  collectionConfig: { joins?: Record<string, unknown> },
-): boolean => readDecodeApplies(adapter) && Object.keys(collectionConfig.joins ?? {}).length === 0
+export const rawReadEnabled = (adapter: MongooseAdapter, entityConfig: object): boolean =>
+  readDecodeApplies(adapter) &&
+  !('joins' in entityConfig && Object.keys(entityConfig.joins ?? {}).length > 0)
 
 type CollationOptions = Record<string, unknown>
 type Fields = FlattenedField[] | unknown[]

@@ -10,7 +10,9 @@ import { buildSortParam } from './queries/buildSortParam.js'
 import { buildProjectionFromSelect } from './utilities/buildProjectionFromSelect.js'
 import { getGlobal } from './utilities/getEntity.js'
 import { getSession } from './utilities/getSession.js'
+import { DECODED, rawFindQuery, rawReadEnabled } from './utilities/rawRead.js'
 import { transform } from './utilities/transform.js'
+import { versionGlobalFields } from './utilities/versionFields.js'
 
 export const findGlobalVersions: FindGlobalVersions = async function findGlobalVersions(
   this: MongooseAdapter,
@@ -131,12 +133,22 @@ export const findGlobalVersions: FindGlobalVersions = async function findGlobalV
     }
   }
 
+  // Digit: the documents come from the stored bytes in one pass (utilities/rawRead.ts).
+  if (rawReadEnabled(this, globalConfig)) {
+    const model = Model as unknown as Record<string, unknown>
+    model.__digitRawFindVersions ??= rawFindQuery(
+      this,
+      Model,
+      versionGlobalFields(this.payload.config, globalConfig),
+    )
+    ;(paginationOptions as Record<string, unknown>).customFind = '__digitRawFindVersions'
+  }
   const result = await Model.paginate(query, paginationOptions)
 
   transform({
     adapter: this,
-    data: result.docs,
-    fields: buildVersionGlobalFields(this.payload.config, globalConfig),
+    data: (result.docs as Record<string, unknown>[]).filter((doc) => !DECODED.has(doc)),
+    fields: versionGlobalFields(this.payload.config, globalConfig),
     operation: 'read',
   })
 
