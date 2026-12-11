@@ -62,7 +62,10 @@ export type InitAdminContextArgs = {
   importMap: ImportMap
   /** Identifies the complete admin context within `cache`; required when a cache is supplied. */
   key?: string
-  overrides?: Omit<CreatePayloadRequestArgs, 'payload'>
+  overrides?: {
+    /** Digit: leave `permissions` out (a server function that never reads them). */
+    skipPermissions?: boolean
+  } & Omit<CreatePayloadRequestArgs, 'payload'>
   requestURL?: string
   serverAdapter: ServerAdapter
 }
@@ -122,7 +125,9 @@ export async function initAdminContext({
 
   const createContext = async (): Promise<AdminContext> => {
     const { i18n, payload, responseHeaders, user } = partialContext
-    const { req: reqOverrides, ...optionsOverrides } = overrides || {}
+    // Digit: `skipPermissions` (set by the server function handler for functions that never read
+    // `permissions`) is not a request option; it only leaves the access results out of the context.
+    const { req: reqOverrides, skipPermissions, ...optionsOverrides } = overrides || {}
     const hasOptionsUserOverride = Object.hasOwn(optionsOverrides, 'user')
     const hasReqUserOverride = Object.hasOwn(reqOverrides ?? {}, 'user')
     const hasUserOverride = hasOptionsUserOverride || hasReqUserOverride
@@ -191,15 +196,18 @@ export async function initAdminContext({
     }
 
     const resolvePermissions = () => getAccessResults({ req })
-    const permissions = cache?.getPermissions
-      ? await cache.getPermissions(
-          resolvePermissions,
-          payload,
-          req.user?.collection,
-          req.user?.id,
-          req.locale,
-        )
-      : await resolvePermissions()
+    // Digit: undefined only for the server functions listed in handleServerFunctions (they never read it).
+    const permissions = skipPermissions
+      ? (undefined as unknown as AdminContext['permissions'])
+      : cache?.getPermissions
+        ? await cache.getPermissions(
+            resolvePermissions,
+            payload,
+            req.user?.collection,
+            req.user?.id,
+            req.locale,
+          )
+        : await resolvePermissions()
 
     return {
       cookies,

@@ -21,7 +21,8 @@ export async function CollectionCards(props: WidgetServerProps) {
   const { i18n, payload, user } = props.req
   const { admin: adminRoute } = payload.config.routes
   const { t } = i18n
-  const permissions = await getAccessResults({ req: props.req })
+  // Digit: the dashboard passes the access results it already has; compute them only without.
+  const permissions = props.permissions ?? (await getAccessResults({ req: props.req }))
   const visibleEntities = getVisibleEntities({ req: props.req })
   const globalData = await getGlobalData(props.req)
 
