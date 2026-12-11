@@ -31,6 +31,7 @@ import type {
 } from '../../utilities/schedulePublishHandler.js'
 
 import { reduceToSerializableFields } from '../../forms/Form/reduceToSerializableFields.js'
+import { packRenderedPaths, unpackRenderedPaths } from '../../forms/renderedPaths/index.js'
 
 type GetFormStateClient = (
   args: {
@@ -221,10 +222,15 @@ export const ServerFunctionsProvider: React.FC<{
             args: {
               ...rest,
               documentFormState: reduceToSerializableFields(rest.documentFormState),
-              formState: reduceToSerializableFields(rest.formState),
+              // Digit: paths equal to their keys travel as `true` (forms/renderedPaths).
+              formState: packRenderedPaths(reduceToSerializableFields(rest.formState)),
               initialBlockFormState: reduceToSerializableFields(rest.initialBlockFormState),
             } satisfies Parameters<GetFormStateClient>[0],
           })) as Awaited<ReturnType<typeof buildFormStateHandler>> // TODO: infer this type when `strictNullChecks` is enabled
+
+          if (result?.state) {
+            result.state = unpackRenderedPaths(result.state)
+          }
 
           if (!remoteSignal?.aborted) {
             const file = rest.formState?.file

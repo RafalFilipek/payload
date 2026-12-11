@@ -24,6 +24,7 @@ import {
   LivePreviewProvider,
 } from '../../exports/client/index.js'
 /* eslint-enable payload/no-imports-from-exports-dir */
+import { packRenderedPaths } from '../../forms/renderedPaths/index.js'
 import { buildFormState } from '../../utilities/buildFormState.js'
 import { getDocPreferences } from '../../utilities/getDocPreferences.js'
 import { getDocumentData } from '../../utilities/getDocumentData.js'
@@ -400,8 +401,11 @@ export const renderDocument = async ({
   // Extract Description from documentSlots to pass to DocumentHeader
   const { Description } = documentSlots
 
+  // Digit: paths equal to their keys travel as `true` (forms/renderedPaths); the browser turns them back.
+  const clientFormState = packRenderedPaths(formState)
+
   const clientProps: DocumentViewClientProps = {
-    formState,
+    formState: clientFormState,
     ...documentSlots,
     documentSubViewType,
     viewType,
@@ -443,7 +447,7 @@ export const renderDocument = async ({
         hasTrashPermission={hasTrashPermission}
         id={id}
         initialData={doc}
-        initialState={formState}
+        initialState={clientFormState}
         isEditing={isEditing}
         isLocked={isLocked}
         isTrashed={isTrashedDoc}

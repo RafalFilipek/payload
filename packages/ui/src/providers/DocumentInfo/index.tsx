@@ -7,6 +7,7 @@ import React, { createContext, use, useCallback, useEffect, useMemo, useRef, use
 
 import type { DocumentInfoContext, DocumentInfoProps, SaveUploadProgress } from './types.js'
 
+import { unpackRenderedPaths } from '../../forms/renderedPaths/index.js'
 import { useControllableState } from '../../hooks/useControllableState.js'
 import { useAuth } from '../../providers/Auth/index.js'
 import { requests } from '../../utilities/api.js'
@@ -136,6 +137,9 @@ const DocumentInfo: React.FC<
   const currentLocale = useLocale()
   const locale = currentLocale?.code
   const { localeIsLoading } = useLocaleLoading()
+
+  // Digit: the server sends paths equal to their keys as `true` (forms/renderedPaths).
+  const unpackedInitialState = useMemo(() => unpackRenderedPaths(initialState), [initialState])
 
   const isInitializing = useMemo(
     () => initialState === undefined || initialData === undefined || localeIsLoading,
@@ -384,7 +388,7 @@ const DocumentInfo: React.FC<
     hasScheduledPublish,
     incrementVersionCount,
     initialData,
-    initialState,
+    initialState: unpackedInitialState,
     isInitializing,
     isStale,
     lastUpdateTime,

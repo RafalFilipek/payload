@@ -12,6 +12,7 @@ import { getDataFromFormState, getSelectMode } from 'payload/shared'
 
 import { fieldSchemasToFormState } from '../forms/fieldSchemasToFormState/index.js'
 import { renderField } from '../forms/fieldSchemasToFormState/renderField.js'
+import { packRenderedPaths, unpackRenderedPaths } from '../forms/renderedPaths/index.js'
 import { getClientConfig } from './getClientConfig.js'
 import { getClientSchemaMap } from './getClientSchemaMap.js'
 import { getSchemaMap } from './getSchemaMap.js'
@@ -65,7 +66,11 @@ export const buildFormStateHandler: ServerFunction<
 
   try {
     await canAccessAdmin({ req })
-    const res = await buildFormState(args)
+    // Digit: paths equal to their keys travel as `true` (forms/renderedPaths).
+    const res = await buildFormState({ ...args, formState: unpackRenderedPaths(args.formState) })
+    if (res?.state) {
+      res.state = packRenderedPaths(res.state)
+    }
 
     return res
   } catch (err) {
