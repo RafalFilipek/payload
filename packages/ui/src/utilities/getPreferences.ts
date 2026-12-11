@@ -1,43 +1,4 @@
-import type { DefaultDocumentIDType, Payload } from 'payload'
-
-import { cache } from 'react'
-
-export const getPreferences = cache(
-  async <T>(
-    key: string,
-    payload: Payload,
-    userID: DefaultDocumentIDType,
-    userSlug: string,
-  ): Promise<{ id: DefaultDocumentIDType; value: T }> => {
-    const result = (await payload
-      .find({
-        collection: 'payload-preferences',
-        depth: 0,
-        limit: 1,
-        overrideAccess: true,
-        pagination: false,
-        where: {
-          and: [
-            {
-              key: {
-                equals: key,
-              },
-            },
-            {
-              'user.relationTo': {
-                equals: userSlug,
-              },
-            },
-            {
-              'user.value': {
-                equals: userID,
-              },
-            },
-          ],
-        },
-      })
-      .then((res) => res.docs?.[0])) as { id: DefaultDocumentIDType; value: T }
-
-    return result
-  },
-)
+// Digit: one function with one `cache()` for the whole package. This file had its own copy, so the
+// list view read its preferences twice in one request (once here from the root view, once in
+// upsertPreferences from the list query), each copy with a cache of its own.
+export { getPreferences } from './upsertPreferences.js'
