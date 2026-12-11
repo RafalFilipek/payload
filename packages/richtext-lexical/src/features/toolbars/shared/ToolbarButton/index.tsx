@@ -39,6 +39,14 @@ export const ToolbarButton = ({
   }, [active])
 
   const tooltipLabel = useMemo(() => {
+    // Kiji: a label in the editor's language for buttons Payload leaves without one (bold, italic…):
+    // the text `payloadUi:toolbarItem:${item.key}` that the app adds.
+    const digitLabel = (i18n.translations as Record<string, any>)?.payloadUi?.toolbarItem?.[
+      item.key
+    ]
+    if (typeof digitLabel === 'string') {
+      return digitLabel
+    }
     if (item.label) {
       return typeof item.label === 'function'
         ? item.label({ featureClientSchemaMap, i18n, schemaPath })

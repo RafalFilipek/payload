@@ -102,17 +102,25 @@ export const ToolbarDropdown = ({
 }) => {
   const { items, key: groupKey } = group
   const { i18n } = useTranslation<Record<string, never>, string>()
+  const digitToolbar = (kind: string) =>
+    (i18n.translations as Record<string, any>)?.payloadUi?.[kind] as
+      | Record<string, string>
+      | undefined
   const {
     fieldProps: { featureClientSchemaMap, schemaPath },
   } = useEditorConfigContext()
   const activeItemLabels = groupState.activeItems.map((item) =>
     typeof item.label === 'function'
       ? item.label({ featureClientSchemaMap, i18n, schemaPath })
-      : item.label || item.key,
+      : item.label || digitToolbar('toolbarItem')?.[item.key] || item.key,
   )
   const dropdownLabel = groupKey === 'text' ? i18n.t('lexical:general:textStyle') : undefined
   const buttonAriaLabel =
-    [...new Set([label, ...activeItemLabels, dropdownLabel].filter(Boolean))].join(', ') || groupKey
+    [...new Set([label, ...activeItemLabels, dropdownLabel].filter(Boolean))].join(', ') ||
+    // Kiji: a group named in the editor's language rather than by its key, as for items.
+    (typeof digitToolbar('toolbarGroup')?.[groupKey] === 'string'
+      ? digitToolbar('toolbarGroup')?.[groupKey]
+      : groupKey)
 
   const renderedItems = useMemo(() => {
     return items?.length
