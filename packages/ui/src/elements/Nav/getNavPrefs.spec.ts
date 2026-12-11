@@ -12,7 +12,13 @@ test.each([undefined, 'document-transaction'])(
       transactions.push(preferencesReq.transactionID)
       req.transactionID = 'document-transaction'
 
-      return { docs: [{ value: { activeTab: 'folders', groups: { Content: true }, open: false } }] }
+      // Digit: both keys are read in one query (getNavPrefs.ts), so each document carries its key.
+      return {
+        docs: [
+          { key: 'nav', value: { groups: { Content: true }, open: false } },
+          { key: 'nav-sidebar-active-tab', value: { activeTab: 'folders' } },
+        ],
+      }
     })
     const req = {
       payload: { find },
@@ -22,7 +28,7 @@ test.each([undefined, 'document-transaction'])(
 
     const preferences = await getNavPrefs(req)
 
-    expect(transactions).toEqual([undefined, undefined])
+    expect(transactions).toEqual([undefined])
     expect(req.transactionID).toBe('document-transaction')
     expect(preferences).toEqual({
       activeTab: 'folders',
