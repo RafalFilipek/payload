@@ -6,8 +6,7 @@ import type {
   Where,
 } from 'payload'
 
-import { extractID } from 'payload/shared'
-
+import { lockOwner, lockOwnerID, readLock } from './readLock.js'
 import { sanitizeID } from './sanitizeID.js'
 
 type Args = {
@@ -94,21 +93,17 @@ export const getIsLocked = async ({
     ]
   }
 
-  const lockedDocument = await req.payload.findOne({
-    collection: 'payload-locked-documents',
-    depth: 1,
-    overrideAccess: false,
+  const lockedDocument = await readLock({
     req,
     where,
   })
 
   if (lockedDocument) {
-    const currentEditor = lockedDocument.user?.value
     const lastUpdateTime = new Date(lockedDocument.updatedAt).getTime()
 
-    if (extractID(currentEditor) !== req.user.id) {
+    if (lockOwnerID(lockedDocument) !== req.user.id) {
       return {
-        currentEditor,
+        currentEditor: await lockOwner({ lock: lockedDocument, req }),
         isLocked: true,
         lastUpdateTime,
       }

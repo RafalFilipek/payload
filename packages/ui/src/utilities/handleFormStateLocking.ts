@@ -1,5 +1,7 @@
 import type { PayloadRequest, User } from 'payload'
 
+import { lockOwner, lockOwnerID, readLock } from './readLock.js'
+
 type Args = {
   collectionSlug?: string
   globalSlug?: string
@@ -64,11 +66,8 @@ export const handleFormStateLocking = async ({
         },
       })
 
-      const lockedDocument = await req.payload.findOne({
-        collection: 'payload-locked-documents',
-        depth: 1,
-        overrideAccess: false,
-        user: req.user,
+      const lockedDocument = await readLock({
+        req,
         where: lockedDocumentQuery,
       })
 
@@ -76,15 +75,11 @@ export const handleFormStateLocking = async ({
         result = {
           isLocked: true,
           lastEditedAt: lockedDocument.updatedAt,
-          user: lockedDocument.user?.value,
+          user: await lockOwner({ lock: lockedDocument, req }),
         }
 
-        const lockOwnerID =
-          typeof lockedDocument.user?.value === 'object'
-            ? lockedDocument.user?.value?.id
-            : lockedDocument.user?.value
         // Should only update doc if the incoming / current user is also the owner of the locked doc
-        if (updateLastEdited && req.user && lockOwnerID === req.user.id) {
+        if (updateLastEdited && req.user && lockOwnerID(lockedDocument) === req.user.id) {
           await req.payload.db.updateOne({
             id: lockedDocument.id,
             collection: 'payload-locked-documents',
