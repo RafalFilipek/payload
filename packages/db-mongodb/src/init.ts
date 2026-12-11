@@ -89,6 +89,12 @@ export const init: Init = async function init(this: MongooseAdapter) {
             },
             { partialFilterExpression: { latest: true } },
           )
+          // Digit: a collection with a trash counts its drafts list with `latest` and "not in the
+          // trash" (`version.deletedAt` missing or null). With this index MongoDB counts from the
+          // index alone instead of reading every latest version.
+          if (collection.trash) {
+            versionSchema.index({ latest: 1, 'version.deletedAt': 1 })
+          }
         }
 
         versionSchema.plugin<any, PaginateOptions>(paginate, { useEstimatedCount: true }).plugin(
