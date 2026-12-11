@@ -366,14 +366,20 @@ export const sanitizeField = ({
         if (defaultValidate) {
           // Digit: the options' getters stay getters (`data` and `siblingData` are merged only when a
           // validator reads them, fields/hooks/beforeChange/validationDataCache.ts); a spread read them.
-          field.validate = (val: any, options: any) =>
+          // Payload's callers already spread the field into the options (`{ ...field, ... }`, which also
+          // copies this function as `validate`): those options are `{ ...field, ...options }` as they
+          // are, so they go through without a second copy of the field per validated field.
+          const validate = (val: any, options: any) =>
             defaultValidate(
               val,
-              Object.defineProperties(
-                { ...field },
-                Object.getOwnPropertyDescriptors(options),
-              ) as any,
+              options?.validate === validate
+                ? options
+                : (Object.defineProperties(
+                    { ...field },
+                    Object.getOwnPropertyDescriptors(options),
+                  ) as any),
             )
+          field.validate = validate
         } else {
           field.validate = (): true => true
         }
