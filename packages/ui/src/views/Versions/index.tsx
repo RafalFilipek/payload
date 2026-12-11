@@ -14,6 +14,7 @@ import {
 import { buildVersionColumns } from './buildColumns.js'
 import { fetchLatestVersion, fetchVersions } from './fetchVersions.js'
 import './index.css'
+import { fetchVersionAuthors, showsVersionAuthors } from './versionAuthors.js'
 
 const baseClass = 'versions'
 
@@ -124,7 +125,13 @@ export async function VersionsView(props: DocumentViewServerProps) {
     CreatedAtCellOverride ??
     (useVersionDrawerCreatedAtCell ? VersionDrawerCreatedAtCell : undefined)
 
+  // Kiji: the names of who saved the versions on this page (versionAuthors.ts).
+  const authorOf = showsVersionAuthors(collectionConfig || globalConfig)
+    ? await fetchVersionAuthors({ req, versions: versionsData.docs })
+    : undefined
+
   const columns = buildVersionColumns({
+    authorOf,
     collectionConfig,
     CreatedAtCellOverride: resolvedCreatedAtCellOverride,
     currentlyPublishedVersion,

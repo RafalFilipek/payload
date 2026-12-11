@@ -22,6 +22,7 @@ import {
 /* eslint-enable payload/no-imports-from-exports-dir */
 
 export const buildVersionColumns = ({
+  authorOf,
   collectionConfig,
   CreatedAtCellOverride,
   currentlyPublishedVersion,
@@ -32,6 +33,7 @@ export const buildVersionColumns = ({
   isTrashed,
   latestDraftVersion,
 }: {
+  authorOf?: (version: unknown) => string | undefined
   collectionConfig?: SanitizedCollectionConfig
   CreatedAtCellOverride?: React.ComponentType<CreatedAtCellProps>
   currentlyPublishedVersion?: TypeWithVersion<any>
@@ -73,6 +75,22 @@ export const buildVersionColumns = ({
       }),
     },
   ]
+
+  // Kiji: who saved the version (versionAuthors.ts), right after its date.
+  if (authorOf) {
+    columns.push({
+      accessor: 'updatedBy',
+      active: true,
+      field: {
+        name: '',
+        type: 'text',
+      },
+      Heading: <span>{t('payloadUi:versionAuthor' as never)}</span>,
+      renderedCells: docs.map((doc, i) => (
+        <span key={i}>{authorOf(doc) ?? t('general:noLabel')}</span>
+      )),
+    })
+  }
 
   if (hasDraftsEnabled(entityConfig)) {
     columns.push({

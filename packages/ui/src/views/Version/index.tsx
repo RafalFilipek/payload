@@ -23,6 +23,7 @@ import { getClientConfig } from '../../utilities/getClientConfig.js'
 import { getClientSchemaMap } from '../../utilities/getClientSchemaMap.js'
 import { getSchemaMap } from '../../utilities/getSchemaMap.js'
 import { fetchLatestVersion, fetchVersion, fetchVersions } from '../Versions/fetchVersions.js'
+import { fetchVersionAuthors, showsVersionAuthors } from '../Versions/versionAuthors.js'
 import { getVersionLabel } from '../Versions/VersionPillLabel/getVersionLabel.js'
 import { getFileComparison } from './FileComparison/getFileComparison.js'
 import { RenderDiff } from './RenderFieldsToDiff/index.js'
@@ -317,6 +318,13 @@ export async function VersionView(props: DocumentViewServerProps) {
     )
   }
 
+  // Kiji: who saved the version being viewed, under its label (versionAuthors.ts).
+  const authorOf = showsVersionAuthors(collectionConfig || globalConfig)
+    ? await fetchVersionAuthors({ req, versions: [versionTo] })
+    : undefined
+  const versionToAuthor = authorOf?.(versionTo)
+  const versionToLabel = formatPill({ doc: versionTo, labelStyle: 'pill' })
+
   // SelectComparison Options:
   //
   // Previous version: always, unless doesn't exist. Can be the same as previously published
@@ -462,7 +470,18 @@ export async function VersionView(props: DocumentViewServerProps) {
       versionFromOptions={versionFromComparisonOptions}
       versionToCreatedAt={versionTo.createdAt}
       versionToCreatedAtFormatted={versionToCreatedAtFormatted}
-      VersionToCreatedAtLabel={formatPill({ doc: versionTo, labelStyle: 'pill' })}
+      VersionToCreatedAtLabel={
+        versionToAuthor ? (
+          <div className="digit-version-author">
+            {versionToLabel}
+            <span className="digit-version-author__name">
+              {i18n.t('payloadUi:versionSavedBy' as never, { name: versionToAuthor })}
+            </span>
+          </div>
+        ) : (
+          versionToLabel
+        )
+      }
       versionToID={versionTo.id}
     />
   )
