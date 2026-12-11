@@ -58,6 +58,8 @@ export const renderDocumentHandler: RenderDocumentServerFunction = async (args) 
         depth: 0,
         limit: 1,
         overrideAccess: true,
+        // Digit: one preference document; with pagination the adapter also counts them.
+        pagination: false,
         where: {
           and: [
             {

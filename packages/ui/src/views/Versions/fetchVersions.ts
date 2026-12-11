@@ -69,6 +69,7 @@ export const fetchVersions = async <TVersionData extends object = object>({
   locale,
   overrideAccess,
   page,
+  pagination,
   parentID,
   req,
   select,
@@ -84,6 +85,7 @@ export const fetchVersions = async <TVersionData extends object = object>({
   locale?: 'all' | ({} & string)
   overrideAccess?: boolean
   page?: number
+  pagination?: boolean
   parentID?: number | string
   req: PayloadRequest
   select?: SelectType
@@ -110,6 +112,7 @@ export const fetchVersions = async <TVersionData extends object = object>({
         locale,
         overrideAccess,
         page,
+        pagination,
         req,
         select,
         sort,
@@ -124,6 +127,7 @@ export const fetchVersions = async <TVersionData extends object = object>({
         locale,
         overrideAccess,
         page,
+        pagination,
         req,
         select,
         sort,
@@ -194,6 +198,8 @@ export const fetchLatestVersion = async <TVersionData extends object = object>({
     limit: 1,
     locale,
     overrideAccess,
+    // Digit: the latest version only; with pagination the adapter also counts every version.
+    pagination: false,
     parentID,
     req,
     select,

@@ -100,6 +100,8 @@ export async function VersionView(props: DocumentViewServerProps) {
       limit: 1,
       locale: 'all',
       overrideAccess: false,
+      // Digit: one version only; with pagination the adapter also counts every version.
+      pagination: false,
       parentID: id,
       req,
       // Kiji: only a comparison option then, so only its summary (versionSummary.ts).
@@ -170,6 +172,8 @@ export async function VersionView(props: DocumentViewServerProps) {
           limit: 1,
           locale: 'all',
           overrideAccess: false,
+          // Digit: one version only; with pagination the adapter also counts every version.
+          pagination: false,
           parentID: id,
           req,
           select: VERSION_SUMMARY_SELECT,

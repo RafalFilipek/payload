@@ -142,6 +142,8 @@ export const getVersions = async ({
           limit: 1,
           locale,
           overrideAccess: true,
+          // Digit: one document is enough; with pagination the adapter also counts every version.
+          pagination: false,
           select: {
             autosave: true,
           },
@@ -241,6 +243,8 @@ export const getVersions = async ({
           limit: 1,
           locale,
           overrideAccess: true,
+          // Digit: one document is enough; with pagination the adapter also counts every version.
+          pagination: false,
           select: {
             autosave: true,
           },
