@@ -7,9 +7,10 @@ import type {
   GlobalSlug,
 } from 'payload'
 
-import React, { createContext, use, useCallback, useEffect, useMemo } from 'react'
+import React, { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useControllableState } from '../../hooks/useControllableState.js'
+import { useRouter } from '../RouterAdapter/index.js'
 
 // The order of the overloads is important: TypeScript picks the first signature that matches
 type GetEntityConfigFn = {
@@ -102,7 +103,21 @@ export const useConfig = (): ClientConfigContext => use(RootConfigContext)
  *
  * @experimental This component is experimental and may change or be removed in future releases. Use at your own risk.
  */
+/** Kiji: a signed-in page sends only the key of the config the layout holds (`clientConfigRef`). */
+type PageConfig = { configKey: string; unauthenticated: boolean | undefined } | ClientConfig
+
 export const PageConfigProvider: React.FC<{
+  readonly children: React.ReactNode
+  readonly config: PageConfig
+}> = ({ children, config: configFromProps }) => {
+  // Kiji: a signed-in view sends only `{ configKey, unauthenticated }` (views/Root, views/NotFound).
+  if (!('collections' in configFromProps)) {
+    return <PageConfigKey configKey={configFromProps.configKey}>{children}</PageConfigKey>
+  }
+  return <PageConfigFromProps config={configFromProps}>{children}</PageConfigFromProps>
+}
+
+const PageConfigFromProps: React.FC<{
   readonly children: React.ReactNode
   readonly config: ClientConfig
 }> = ({ children, config: configFromProps }) => {
@@ -130,4 +145,46 @@ export const PageConfigProvider: React.FC<{
   }
 
   return children
+}
+
+const RELOADED_KEY = 'payload-config-reloaded'
+
+/**
+ * Kiji: the view's client config is the one the layout holds when the keys match. Otherwise (the
+ * first view after a sign-in, a language change, a deploy that changed the config) the browser
+ * refreshes the route, which renders the layout with the current config again; the view waits
+ * instead of rendering with a config it does not belong to. If the keys still differ after the
+ * refresh, one full reload; if even that does not help, the view renders with the layout's config
+ * rather than wait for ever.
+ */
+const PageConfigKey: React.FC<{
+  readonly children: React.ReactNode
+  readonly configKey: string
+}> = ({ children, configKey }) => {
+  const { config: rootConfig } = useConfig()
+  const router = useRouter()
+  const refreshedFor = useRef<null | string>(null)
+  const matches = (rootConfig as { configKey?: string }).configKey === configKey
+  const [gaveUp, setGaveUp] = useState(false)
+
+  useEffect(() => {
+    if (matches) {
+      return
+    }
+    if (refreshedFor.current !== configKey) {
+      refreshedFor.current = configKey
+      router.refresh()
+    }
+    const timer = setTimeout(() => {
+      if (window.sessionStorage.getItem(RELOADED_KEY) !== configKey) {
+        window.sessionStorage.setItem(RELOADED_KEY, configKey)
+        window.location.reload()
+        return
+      }
+      setGaveUp(true)
+    }, 3000)
+    return () => clearTimeout(timer)
+  }, [configKey, matches, router])
+
+  return matches || gaveUp ? children : null
 }

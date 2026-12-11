@@ -12,7 +12,7 @@ import type { InitAdminContextFn } from '../Root/index.js'
 import { NotFoundClient, PageConfigProvider } from '../../exports/client/index.js'
 /* eslint-enable payload/no-imports-from-exports-dir */
 import { DefaultTemplate } from '../../templates/Default/index.js'
-import { getClientConfig } from '../../utilities/getClientConfig.js'
+import { clientConfigRef, getClientConfig } from '../../utilities/getClientConfig.js'
 import { getVisibleEntities } from '../../utilities/getVisibleEntities.js'
 
 export type RenderNotFoundPageArgs = {
@@ -76,7 +76,11 @@ export const renderNotFoundPage = async ({
   await applyLocaleFiltering({ clientConfig, config, req })
 
   return (
-    <PageConfigProvider config={clientConfig}>
+    <PageConfigProvider
+      // Kiji: Next.js sends this boundary with every response of the panel, shown or not: only the
+      // key of the client config the layout already sent (see views/Root).
+      config={clientConfigRef(clientConfig)}
+    >
       <DefaultTemplate
         i18n={req.i18n}
         locale={locale}

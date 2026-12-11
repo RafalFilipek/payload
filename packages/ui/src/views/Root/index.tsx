@@ -22,7 +22,7 @@ import { RenderServerComponent } from '../../elements/RenderServerComponent/inde
 import { PageConfigProvider, PageLocaleProvider } from '../../exports/client/index.js'
 import { DefaultTemplate } from '../../templates/Default/index.js'
 import { MinimalTemplate } from '../../templates/Minimal/index.js'
-import { getClientConfig } from '../../utilities/getClientConfig.js'
+import { clientConfigRef, getClientConfig } from '../../utilities/getClientConfig.js'
 import { getPreferences } from '../../utilities/getPreferences.js'
 import { getVisibleEntities } from '../../utilities/getVisibleEntities.js'
 import { handleAuthRedirect } from '../../utilities/handleAuthRedirect.js'
@@ -365,7 +365,14 @@ export const renderRoot = async ({
   const KeyedView = <React.Fragment key={key}>{RenderedView}</React.Fragment>
 
   return (
-    <PageConfigProvider config={clientConfig}>
+    <PageConfigProvider
+      // Kiji: a signed-in view sends only the key of its client config; the layout sent the config
+      // when the panel loaded, and the browser refreshes when the key differs (after a sign-in, a
+      // language change, a deploy that changed the config). Sending the whole config here put it
+      // into every navigation of the panel. Without a user (sign-in, first account) the layout's
+      // config differs on purpose, so the view sends its own.
+      config={user && viewType !== 'createFirstUser' ? clientConfigRef(clientConfig) : clientConfig}
+    >
       <PageLocaleProvider locale={locale?.code}>
         {!templateType && <React.Fragment>{KeyedView}</React.Fragment>}
         {templateType === 'minimal' && (
