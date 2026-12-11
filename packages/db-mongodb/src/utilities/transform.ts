@@ -19,6 +19,103 @@ import type { MongooseAdapter } from '../index.js'
 
 import { isObjectID } from './isObjectID.js'
 
+// Digit: the collection of a relationship value and its custom `id` field were looked up with
+// `config.collections.find` and `fields.find` for every value of every read. The config does not
+// change after start, so both are remembered (first match, as `find` gives).
+const collectionsBySlug = new WeakMap<object, Map<string, CollectionConfig>>()
+const findCollection = (config: SanitizedConfig, slug: string): CollectionConfig | undefined => {
+  const collections = config.collections
+  if (!collections) {
+    return undefined
+  }
+  let bySlug = collectionsBySlug.get(collections)
+  if (!bySlug) {
+    bySlug = new Map()
+    for (const collection of collections) {
+      if (!bySlug.has(collection.slug)) {
+        bySlug.set(collection.slug, collection)
+      }
+    }
+    collectionsBySlug.set(collections, bySlug)
+  }
+  return bySlug.get(slug)
+}
+
+const customIDFields = new WeakMap<object, Field | undefined>()
+const findCustomIDField = (collection: CollectionConfig): Field | undefined => {
+  if (!customIDFields.has(collection)) {
+    customIDFields.set(
+      collection,
+      collection.fields.find((field) => fieldAffectsData(field) && field.name === 'id'),
+    )
+  }
+  return customIDFields.get(collection)
+}
+
+// Digit: on a read the callback below changes only date, relationship, upload and join fields, yet the
+// traversal visited every field of every row. These are the same fields (and the same `config.blocks`)
+// with only those kinds and the containers that hold one; the traversal over them makes the same
+// changes. Used only when unknown keys are stripped first, since the traversal also expands dotted
+// keys of the objects it visits, and stripped objects hold none.
+const READ_TYPES = new Set(['date', 'join', 'relationship', 'upload'])
+const readFieldsCache = new WeakMap<object, any[]>()
+const readFields = (fields: any[]): any[] => {
+  let kept = readFieldsCache.get(fields)
+  if (kept) {
+    return kept
+  }
+  kept = []
+  for (const field of fields) {
+    if (READ_TYPES.has(field.type)) {
+      kept.push(field)
+    } else if (field.type === 'tabs') {
+      const tabs = field.tabs
+        .map((tab: any) => ({ ...tab, fields: readFields(tab.fields) }))
+        .filter((tab: any) => tab.fields.length > 0)
+      if (tabs.length > 0) {
+        kept.push({ ...field, tabs })
+      }
+    } else if (field.type === 'blocks') {
+      // Every block stays (also one without such fields, so the traversal finds it as before);
+      // a block referenced by slug is pruned in `readConfig`.
+      const blocks = field.blocks.map((block: any) =>
+        typeof block === 'string' ? block : { ...block, fields: readFields(block.fields) },
+      )
+      kept.push({ ...field, blocks })
+    } else if ('fields' in field && Array.isArray(field.fields)) {
+      const subFields = readFields(field.fields)
+      if (subFields.length > 0) {
+        kept.push({ ...field, fields: subFields })
+      }
+    }
+  }
+  readFieldsCache.set(fields, kept)
+  return kept
+}
+
+const readConfigCache = new WeakMap<object, SanitizedConfig>()
+const readConfig = (config: SanitizedConfig): SanitizedConfig => {
+  let kept = readConfigCache.get(config)
+  if (!kept) {
+    kept = {
+      blocks: config.blocks?.map((block) => ({ ...block, fields: readFields(block.fields) })),
+    } as SanitizedConfig
+    readConfigCache.set(config, kept)
+  }
+  return kept
+}
+
+// Digit: the names of a fields array, so each stored key is one lookup instead of a scan of the fields.
+const fieldNamesCache = new WeakMap<object, Set<string>>()
+const fieldNames = (fields: FlattenedField[]): Set<string> => {
+  let names = fieldNamesCache.get(fields)
+  if (!names) {
+    names = new Set(fields.map((field) => field.name))
+    fieldNamesCache.set(fields, names)
+  }
+  return names
+}
+
 interface RelationObject {
   relationTo: string
   value: number | string
@@ -43,7 +140,7 @@ const processRelationshipValues = (
   return items.map((item) => {
     // Handle polymorphic relationships
     if (Array.isArray(field.relationTo) && isValidRelationObject(item)) {
-      const relatedCollection = config.collections?.find(({ slug }) => slug === item.relationTo)
+      const relatedCollection = findCollection(config, item.relationTo)
       if (relatedCollection) {
         return {
           relationTo: item.relationTo,
@@ -61,7 +158,7 @@ const processRelationshipValues = (
 
     // Handle simple relationships
     if (typeof field.relationTo === 'string') {
-      const relatedCollection = config.collections?.find(({ slug }) => slug === field.relationTo)
+      const relatedCollection = findCollection(config, field.relationTo)
       if (relatedCollection) {
         return convertRelationshipValue({
           adapter,
@@ -90,9 +187,7 @@ const convertRelationshipValue = ({
   validateRelationships?: boolean
   value: unknown
 }) => {
-  const customIDField = relatedCollection.fields.find(
-    (field) => fieldAffectsData(field) && field.name === 'id',
-  )
+  const customIDField = findCustomIDField(relatedCollection)
 
   if (operation === 'read') {
     if (isObjectID(value)) {
@@ -175,7 +270,7 @@ const sanitizeRelationship = ({
   const hasManyRelations = typeof field.relationTo !== 'string'
 
   if (!hasManyRelations) {
-    relatedCollection = config.collections?.find(({ slug }) => slug === field.relationTo)
+    relatedCollection = findCollection(config, field.relationTo as string)
   }
 
   if (Array.isArray(value)) {
@@ -188,9 +283,7 @@ const sanitizeRelationship = ({
 
       // Handle has many - polymorphic
       if (isValidRelationObject(val)) {
-        const relatedCollectionForSingleValue = config.collections?.find(
-          ({ slug }) => slug === val.relationTo,
-        )
+        const relatedCollectionForSingleValue = findCollection(config, val.relationTo)
 
         if (relatedCollectionForSingleValue) {
           return {
@@ -221,7 +314,7 @@ const sanitizeRelationship = ({
   }
   // Handle has one - polymorphic
   else if (isValidRelationObject(value)) {
-    relatedCollection = config.collections?.find(({ slug }) => slug === value.relationTo)
+    relatedCollection = findCollection(config, value.relationTo)
 
     if (relatedCollection) {
       result = {
@@ -320,8 +413,9 @@ const stripFields = ({
   parentIsLocalized?: boolean
   reservedKeys?: string[]
 }) => {
+  const names = fieldNames(fields)
   for (const k in data) {
-    if (!fields.some((field) => field.name === k) && !reservedKeys.includes(k)) {
+    if (!names.has(k) && !reservedKeys.includes(k)) {
       delete data[k]
     }
   }
@@ -868,10 +962,12 @@ export const transform = ({
     }
   }
 
+  const readOnlyTypes = operation === 'read' && !adapter.allowAdditionalKeys
+
   traverseFields({
     callback: sanitize,
-    config,
-    fields,
+    config: readOnlyTypes ? readConfig(config) : config,
+    fields: readOnlyTypes ? readFields(fields) : fields,
     fillEmpty: false,
     parentIsLocalized,
     ref: data,
