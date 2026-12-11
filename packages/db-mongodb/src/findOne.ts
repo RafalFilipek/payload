@@ -67,7 +67,7 @@ export const findOne: FindOne = async function findOne(
   } else {
     ;(options as Record<string, unknown>).projection = projection
     // Digit: the document comes from the stored bytes in one pass (utilities/rawRead.ts).
-    doc = rawReadEnabled(this)
+    doc = rawReadEnabled(this, collectionConfig)
       ? await rawFindOne(this, Model, collectionConfig.fields, query, options)
       : await Model.findOne(query, {}, options)
   }

@@ -173,7 +173,7 @@ export const find: Find = async function find(
     })
   } else {
     // Digit: the documents come from the stored bytes in one pass (utilities/rawRead.ts).
-    if (rawReadEnabled(this)) {
+    if (rawReadEnabled(this, collectionConfig)) {
       const model = Model as unknown as Record<string, unknown>
       model.__digitRawFind ??= rawFindQuery(this, Model, collectionConfig.fields)
       ;(paginationOptions as Record<string, unknown>).customFind = '__digitRawFind'

@@ -14,7 +14,14 @@ import { readDecode, readDecodeApplies, UNSUPPORTED } from './readDecode.js'
 /** Documents already in their read shape: transform must leave them alone. */
 export const DECODED = new WeakSet<object>()
 
-export const rawReadEnabled = (adapter: MongooseAdapter): boolean => readDecodeApplies(adapter)
+/**
+ * Whether reads of this collection take the raw path: not for a collection with join fields, whose
+ * values the adapter resolves from Mongoose documents (resolveJoins) and readDecode does not cover.
+ */
+export const rawReadEnabled = (
+  adapter: MongooseAdapter,
+  collectionConfig: { joins?: Record<string, unknown> },
+): boolean => readDecodeApplies(adapter) && Object.keys(collectionConfig.joins ?? {}).length === 0
 
 type CollationOptions = Record<string, unknown>
 type Fields = FlattenedField[] | unknown[]
