@@ -308,6 +308,13 @@ export const renderListView = async (
         data,
         req,
       })
+    } else if (
+      isHierarchyView &&
+      !(ComponentOverride ?? collectionConfig?.admin?.components?.views?.list?.Component)
+    ) {
+      // Digit: the default hierarchy view shows only the hierarchy data read below (children and related
+      // documents), never this flat list nor its table, so they are not read and rendered for nothing.
+      // An own list view still gets them.
     } else {
       data = await req.payload.find({
         collection: collectionSlug,

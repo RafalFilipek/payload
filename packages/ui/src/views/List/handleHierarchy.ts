@@ -4,6 +4,7 @@ import type {
   RelatedDocumentsGrouped,
   SanitizedCollectionConfig,
   SanitizedPermissions,
+  SelectType,
   TypeWithID,
   Where,
 } from 'payload'
@@ -222,6 +223,24 @@ export const handleHierarchy = async ({
     // Combine relationship where with related collection's baseFilter
     const where = combineWhereConstraints([whereWithSearch, relatedBaseFilter])
 
+    // Digit: the hierarchy table shows a related document's title, type and last change, and a card
+    // its thumbnail, so only those fields are read: the documents' whole content went to the browser.
+    const relatedSelect: SelectType = {
+      [fieldName]: true,
+      [relatedUseAsTitle]: true,
+      updatedAt: true,
+      ...(relatedCollectionConfig.upload
+        ? {
+            filename: true,
+            mimeType: true,
+            sizes: true,
+            thumbnailURL: true,
+            url: true,
+            width: true,
+          }
+        : {}),
+    }
+
     try {
       const data = await req.payload.find({
         collection: relatedSlug,
@@ -235,6 +254,7 @@ export const handleHierarchy = async ({
         overrideAccess: false,
         page: 1,
         req,
+        select: relatedSelect,
         user,
         where,
       })
