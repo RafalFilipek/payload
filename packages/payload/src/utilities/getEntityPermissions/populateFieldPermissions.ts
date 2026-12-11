@@ -230,6 +230,80 @@ const setPermission = (
 }
 
 /**
+ * Whether a field contains, at any depth (fields, tabs and blocks), a field with an access function
+ * of its own, or a block that can contain itself. Without either, every field inside only inherits,
+ * so its permissions are exactly the field's own. Cached per config object.
+ */
+const IN_PROGRESS = Symbol('in progress')
+const subtreeHasAccess = new WeakMap<object, boolean | typeof IN_PROGRESS>()
+
+const fieldHasOwnAccess = (field: Field): boolean =>
+  'access' in field &&
+  Boolean(field.access) &&
+  Object.values(field.access!).some((access) => typeof access === 'function')
+
+const fieldsHaveAccess = (fields: Field[], req: PayloadRequest): boolean =>
+  fields.some((child) => fieldHasOwnAccess(child) || hasAccessInside(child, req))
+
+const hasAccessInside = (config: BlockConfig | Field, req: PayloadRequest): boolean => {
+  const cached = subtreeHasAccess.get(config)
+
+  if (cached !== undefined) {
+    // A config object reached again while it is being checked can contain itself
+    return cached === IN_PROGRESS ? true : cached
+  }
+
+  subtreeHasAccess.set(config, IN_PROGRESS)
+
+  let result = 'fields' in config && Boolean(config.fields) && fieldsHaveAccess(config.fields, req)
+
+  if (!result && 'type' in config && config.type === 'tabs') {
+    result = config.tabs.some((tab) => fieldsHaveAccess(tab.fields, req))
+  }
+
+  if (!result && 'type' in config && config.type === 'blocks') {
+    result = config.blocks.some((_block) => {
+      const block = typeof _block === 'string' ? req.payload.blocks[_block] : _block
+      return block ? hasAccessInside(block, req) : false
+    })
+  }
+
+  subtreeHasAccess.set(config, result)
+  return result
+}
+
+/**
+ * A named field whose subtree only inherits needs no `fields` or `blocks` when the result would be
+ * collapsed anyway: every operation granted (`sanitizePermissions` collapses it to `true`), or
+ * (Kiji) a readable field on an entity the user can neither create nor update (collapsed to `true`
+ * by the read-only rule in `sanitizePermissions`). Readers of the unsanitized tree treat a missing
+ * subtree as "same as the field" (`hasReadAccessToQueryPath`).
+ */
+const canSkipSubtree = ({
+  field,
+  fieldPermissions,
+  operations,
+  readOnlyEntity,
+  req,
+}: {
+  field: Field
+  fieldPermissions: FieldPermissions
+  operations: AllOperations[]
+  readOnlyEntity: boolean
+  req: PayloadRequest
+}): boolean =>
+  (operations.every(
+    (operation) =>
+      operation === 'delete' ||
+      operation === 'readVersions' ||
+      operation === 'unlock' ||
+      (fieldPermissions[operation as keyof FieldPermissions] as Permission | undefined)
+        ?.permission === true,
+  ) ||
+    (readOnlyEntity && fieldPermissions.read?.permission === true)) &&
+  !hasAccessInside(field, req)
+
+/**
  * Build up permissions object and run access functions for each field of an entity
  * This function is synchronous and collects all async work into the promises array
  */
@@ -245,6 +319,7 @@ export const populateFieldPermissions = ({
   parentPermissionsObject,
   permissionsObject,
   promises,
+  readOnlyEntity = false,
   req,
 }: {
   activeBlocks?: Set<object>
@@ -263,6 +338,8 @@ export const populateFieldPermissions = ({
   parentPermissionsObject: CollectionPermission | FieldPermissions | GlobalPermission
   permissionsObject: FieldsPermissions
   promises: Promise<void>[]
+  /** Kiji: the user can neither create nor update the entity (see canSkipSubtree). */
+  readOnlyEntity?: boolean
   req: PayloadRequest
 }): void => {
   for (const field of fields) {
@@ -332,6 +409,10 @@ export const populateFieldPermissions = ({
     if ('name' in field && field.name) {
       const fieldPermissions: FieldPermissions = permissionsObject[field.name]!
 
+      if (canSkipSubtree({ field, fieldPermissions, operations, readOnlyEntity, req })) {
+        continue
+      }
+
       if ('fields' in field && field.fields) {
         if (!fieldPermissions.fields) {
           fieldPermissions.fields = {}
@@ -349,6 +430,7 @@ export const populateFieldPermissions = ({
           parentPermissionsObject: fieldPermissions,
           permissionsObject: fieldPermissions.fields,
           promises,
+          readOnlyEntity,
           req,
         })
       }
@@ -471,6 +553,7 @@ export const populateFieldPermissions = ({
               parentPermissionsObject: blockPermission,
               permissionsObject: blockPermission.fields,
               promises,
+              readOnlyEntity,
               req,
             })
           } finally {
@@ -503,6 +586,7 @@ export const populateFieldPermissions = ({
         parentPermissionsObject,
         permissionsObject,
         promises,
+        readOnlyEntity,
         req,
       })
     }
@@ -555,6 +639,7 @@ export const populateFieldPermissions = ({
             parentPermissionsObject: tabPermissions,
             permissionsObject: tabPermissions.fields,
             promises,
+            readOnlyEntity,
             req,
           })
         } else {
@@ -572,6 +657,7 @@ export const populateFieldPermissions = ({
             parentPermissionsObject,
             permissionsObject,
             promises,
+            readOnlyEntity,
             req,
           })
         }

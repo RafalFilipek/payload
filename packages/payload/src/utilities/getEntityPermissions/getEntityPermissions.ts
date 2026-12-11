@@ -227,6 +227,10 @@ export async function getEntityPermissions<TEntityType extends 'collection' | 'g
     parentPermissionsObject: entityPermissions,
     permissionsObject: fieldsPermissions,
     promises,
+    // Kiji: the read-only rule of sanitizePermissions applies (see canSkipSubtree).
+    readOnlyEntity:
+      !('create' in entityPermissions && entityPermissions.create?.permission === true) &&
+      entityPermissions.update?.permission !== true,
     req,
   })
 
