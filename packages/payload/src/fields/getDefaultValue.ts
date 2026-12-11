@@ -31,3 +31,26 @@ export const getDefaultValue = async ({
 
   return defaultValue
 }
+
+// Digit: same as getDefaultValue, but returns a promise only when a defaultValue function runs.
+export const getDefaultValueSync = ({
+  defaultValue,
+  locale,
+  req,
+  user,
+  value,
+}: Args): JsonValue | Promise<JsonValue> => {
+  if (typeof value !== 'undefined') {
+    return value
+  }
+
+  if (defaultValue && typeof defaultValue === 'function') {
+    return getDefaultValue({ defaultValue, locale, req, user, value })
+  }
+
+  if (typeof defaultValue === 'object') {
+    return deepCopyObjectSimple(defaultValue)
+  }
+
+  return defaultValue
+}

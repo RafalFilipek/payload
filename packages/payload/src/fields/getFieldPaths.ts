@@ -29,6 +29,9 @@ type FieldPaths = {
   schemaPath: string
 }
 
+const lastSegmentIsUnnamed = (path: string): boolean =>
+  path.startsWith('_index-', path.lastIndexOf('.') + 1)
+
 export function getFieldPaths({
   field,
   index,
@@ -36,16 +39,12 @@ export function getFieldPaths({
   parentPath = '',
   parentSchemaPath,
 }: Args): FieldPaths {
-  const parentPathSegments = parentPath.split('.')
+  // Digit: the last segment is checked in place instead of splitting the whole path for every field.
+  const parentPathIsUnnamed = parentPath !== '' && lastSegmentIsUnnamed(parentPath)
 
-  const parentPathIsUnnamed =
-    parentPathSegments?.[parentPathSegments.length - 1]?.startsWith('_index-')
-
-  const parentWithoutIndex = parentPathIsUnnamed
-    ? parentPathSegments.slice(0, -1).join('.')
+  const parentPathToUse = parentPathIsUnnamed
+    ? parentPath.slice(0, Math.max(parentPath.lastIndexOf('.'), 0))
     : parentPath
-
-  const parentPathToUse = parentPathIsUnnamed ? parentWithoutIndex : parentPath
 
   if ('name' in field) {
     return {
@@ -57,10 +56,8 @@ export function getFieldPaths({
 
   const indexSuffix = `_index-${`${parentIndexPath ? parentIndexPath + '-' : ''}${index}`}`
 
-  const parentSchemaPathSegments = parentSchemaPath.split('.')
-
   const parentSchemaPathIsUnnamed =
-    parentSchemaPathSegments?.[parentSchemaPathSegments.length - 1]?.startsWith('_index-')
+    Boolean(parentSchemaPath) && lastSegmentIsUnnamed(parentSchemaPath)
 
   return {
     indexPath: `${parentIndexPath ? parentIndexPath + '-' : ''}${index}`,

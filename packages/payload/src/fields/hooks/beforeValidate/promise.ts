@@ -9,13 +9,15 @@ import type {
   PayloadRequest,
 } from '../../../types/index.js'
 import type { Block, Field, TabAsField } from '../../config/types.js'
+import type { SYNC } from '../drive.js'
 
 import { MissingEditorProp, ValidationError } from '../../../errors/index.js'
 import { deepCopyObjectSimple } from '../../../utilities/deepCopyObject.js'
 import { fieldAffectsData, tabHasName, valueIsValueWithRelation } from '../../config/types.js'
 import { getFieldPaths } from '../../getFieldPaths.js'
 import { getExistingRowDoc } from '../beforeChange/getExistingRowDoc.js'
-import { getFallbackValue } from './getFallbackValue.js'
+import { allSync, drive, maybe, tabsAsFields } from '../drive.js'
+import { getFallbackValueSync } from './getFallbackValue.js'
 import { stripNullRows } from './stripNullRows.js'
 import { traverseFields } from './traverseFields.js'
 
@@ -60,7 +62,9 @@ type Args<T> = {
 // - Merge original document data into incoming data
 // - Compute default values for undefined fields
 
-export const promise = async <T>({
+// Digit: a generator run by ../drive.ts (`yield` where Payload had `await`, path segments built only
+// when used), so a field without async work finishes synchronously.
+function* promiseGen<T>({
   id,
   blockData,
   collection,
@@ -83,7 +87,7 @@ export const promise = async <T>({
   siblingData,
   siblingDoc,
   siblingFields,
-}: Args<T>): Promise<void> => {
+}: Args<T>): Generator<unknown, void, any> {
   const { indexPath, path, schemaPath } = getFieldPaths({
     field,
     index: fieldIndex,
@@ -92,9 +96,14 @@ export const promise = async <T>({
     parentSchemaPath,
   })
 
-  const pathSegments = path ? path.split('.') : []
-  const schemaPathSegments = schemaPath ? schemaPath.split('.') : []
-  const indexPathSegments = indexPath ? indexPath.split('-').filter(Boolean)?.map(Number) : []
+  let pathSegmentsCache: string[] | undefined
+  const pathSegmentsOf = (): string[] => (pathSegmentsCache ??= path ? path.split('.') : [])
+  let schemaPathSegmentsCache: string[] | undefined
+  const schemaPathSegmentsOf = (): string[] =>
+    (schemaPathSegmentsCache ??= schemaPath ? schemaPath.split('.') : [])
+  let indexPathSegmentsCache: number[] | undefined
+  const indexPathSegmentsOf = (): number[] =>
+    (indexPathSegmentsCache ??= indexPath ? indexPath.split('-').filter(Boolean)?.map(Number) : [])
   const policyDoc = path === '_status' && docForHooks ? docForHooks : doc
   const policySiblingDoc =
     path === '_status' && docForHooks ? (docForHooks as JsonObject) : siblingDoc
@@ -295,14 +304,14 @@ export const promise = async <T>({
       value: undefined,
     }
     if (typeof siblingData[field.name!] === 'undefined' && !req.context?.isRestoringVersion) {
-      fallbackResult.value = await getFallbackValue({ field, req, siblingDoc })
+      fallbackResult.value = yield maybe(getFallbackValueSync({ field, req, siblingDoc }))
       fallbackResult.executed = true
     }
 
     // Execute hooks
     if ('hooks' in field && field.hooks?.beforeValidate) {
       for (const hook of field.hooks.beforeValidate) {
-        const hookedValue = await hook({
+        const hookedValue = yield hook({
           blockData,
           collection,
           context,
@@ -310,15 +319,15 @@ export const promise = async <T>({
           draft,
           field,
           global,
-          indexPath: indexPathSegments,
+          indexPath: indexPathSegmentsOf(),
           operation,
           originalDoc: policyDoc,
           overrideAccess,
-          path: pathSegments,
+          path: pathSegmentsOf(),
           previousSiblingDoc: policySiblingDoc,
           previousValue: policySiblingDoc[field.name],
           req,
-          schemaPath: schemaPathSegments,
+          schemaPath: schemaPathSegmentsOf(),
           siblingData,
           siblingFields: siblingFields!,
           value:
@@ -339,7 +348,7 @@ export const promise = async <T>({
     if (field.access && field.access[operation]) {
       accessResult = overrideAccess
         ? true
-        : await field.access[operation](
+        : yield field.access[operation](
             collection
               ? {
                   id,
@@ -382,7 +391,7 @@ export const promise = async <T>({
 
       siblingData[field.name!] =
         !fallbackResult.executed || !isDocumentValueAllowed
-          ? await getFallbackValue({ field, isDocumentValueAllowed, req, siblingDoc })
+          ? yield maybe(getFallbackValueSync({ field, isDocumentValueAllowed, req, siblingDoc }))
           : fallbackResult.value
     }
   }
@@ -400,7 +409,7 @@ export const promise = async <T>({
           req.payload.logger,
           siblingData,
         )
-        const promises: Promise<void>[] = []
+        const promises: unknown[] = []
 
         filteredRows.forEach((row, rowIndex) => {
           promises.push(
@@ -428,7 +437,7 @@ export const promise = async <T>({
           )
         })
 
-        await Promise.all(promises)
+        yield allSync(promises)
       }
       break
     }
@@ -444,7 +453,7 @@ export const promise = async <T>({
           req.payload.logger,
           siblingData,
         )
-        const promises: Promise<void>[] = []
+        const promises: unknown[] = []
 
         filteredRows.forEach((row, rowIndex) => {
           const rowSiblingDoc = getExistingRowDoc(row, siblingDoc[field.name])
@@ -506,7 +515,7 @@ export const promise = async <T>({
           }
         })
 
-        await Promise.all(promises)
+        yield allSync(promises)
       }
 
       break
@@ -514,7 +523,7 @@ export const promise = async <T>({
 
     case 'collapsible':
     case 'row': {
-      await traverseFields({
+      yield traverseFields({
         id,
         blockData,
         collection,
@@ -558,7 +567,7 @@ export const promise = async <T>({
         groupSiblingDoc = siblingDoc[field.name] as Record<string, unknown>
       }
 
-      await traverseFields({
+      yield traverseFields({
         id,
         blockData,
         collection,
@@ -596,23 +605,23 @@ export const promise = async <T>({
 
       if (editor?.hooks?.beforeValidate?.length) {
         for (const hook of editor.hooks.beforeValidate) {
-          const hookedValue = await hook({
+          const hookedValue = yield hook({
             collection,
             context,
             data: data as Partial<T>,
             draft,
             field,
             global,
-            indexPath: indexPathSegments,
+            indexPath: indexPathSegmentsOf(),
             operation,
             originalDoc: doc,
             overrideAccess,
             parentIsLocalized,
-            path: pathSegments,
+            path: pathSegmentsOf(),
             previousSiblingDoc: siblingDoc,
             previousValue: siblingData[field.name],
             req,
-            schemaPath: schemaPathSegments,
+            schemaPath: schemaPathSegmentsOf(),
             siblingData,
             value: siblingData[field.name],
           })
@@ -647,7 +656,7 @@ export const promise = async <T>({
         tabSiblingDoc = siblingDoc
       }
 
-      await traverseFields({
+      yield traverseFields({
         id,
         blockData,
         collection,
@@ -673,7 +682,7 @@ export const promise = async <T>({
     }
 
     case 'tabs': {
-      await traverseFields({
+      yield traverseFields({
         id,
         blockData,
         collection,
@@ -681,7 +690,7 @@ export const promise = async <T>({
         data,
         doc,
         draft,
-        fields: field.tabs.map((tab) => ({ ...tab, type: 'tab' })),
+        fields: tabsAsFields(field),
         global,
         onFieldAccess,
         operation,
@@ -703,3 +712,5 @@ export const promise = async <T>({
     }
   }
 }
+
+export const promise = <T>(args: Args<T>): Promise<void> | typeof SYNC => drive(promiseGen(args))

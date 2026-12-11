@@ -32,9 +32,11 @@ import {
   tabHasName,
 } from 'payload/shared'
 
+import type { SYNC } from './drive.js'
 import type { RenderFieldMethod } from './types.js'
 
 import { resolveFilterOptions } from '../../utilities/resolveFilterOptions.js'
+import { allSync, drive, maybe } from './drive.js'
 import { isRowCollapsed } from './isRowCollapsed.js'
 import { iterateFields } from './iterateFields.js'
 
@@ -110,7 +112,9 @@ export type AddFieldStatePromiseArgs = {
  * Flattens the fields schema and fields data.
  * The output is the field path (e.g. array.0.name) mapped to a FormField object.
  */
-export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Promise<void> => {
+// Digit: a generator run by ./drive.ts (`yield` where Payload had `await`), so a field without async
+// work finishes synchronously.
+function* addFieldStateGen(args: AddFieldStatePromiseArgs): Generator<unknown, void, any> {
   const {
     id,
     addErrorPathToParent: addErrorPathToParentArg,
@@ -221,7 +225,7 @@ export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Prom
         ? (req.payload.globals.config.find((g) => g.slug === globalSlug) ?? null)
         : null
 
-      hasPermission = await field.access.read({
+      hasPermission = yield field.access.read({
         id,
         blockData,
         data: fullData,
@@ -253,23 +257,25 @@ export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Prom
       }
 
       try {
-        validationResult = await validate(data?.[field.name], {
-          ...field,
-          id,
-          blockData,
-          collectionSlug,
-          data: fullData,
-          event: 'onChange',
-          // @AlessioGr added `jsonError` in https://github.com/payloadcms/payload/commit/c7ea62a39473408c3ea912c4fbf73e11be4b538d
-          // @ts-expect-error-next-line
-          jsonError,
-          operation,
-          path: path.split('.'),
-          preferences,
-          previousValue: previousFormState?.[path]?.initialValue,
-          req,
-          siblingData: data,
-        })
+        validationResult = yield maybe(
+          validate(data?.[field.name], {
+            ...field,
+            id,
+            blockData,
+            collectionSlug,
+            data: fullData,
+            event: 'onChange',
+            // @AlessioGr added `jsonError` in https://github.com/payloadcms/payload/commit/c7ea62a39473408c3ea912c4fbf73e11be4b538d
+            // @ts-expect-error-next-line
+            jsonError,
+            operation,
+            path: path.split('.'),
+            preferences,
+            previousValue: previousFormState?.[path]?.initialValue,
+            req,
+            siblingData: data,
+          }),
+        )
       } catch (err) {
         validationResult = `Error validating field at path: ${path}`
 
@@ -414,7 +420,7 @@ export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Prom
         )
 
         // Wait for all promises and update fields with the results
-        await Promise.all(promises)
+        yield allSync(promises)
 
         if (rows) {
           fieldState.rows = rows
@@ -449,7 +455,7 @@ export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Prom
           ReturnType<typeof validateBlocksFilterOptions>
         > | null = null
         if (field.filterOptions) {
-          filterOptionsValidationResult = await validateBlocksFilterOptions({
+          filterOptionsValidationResult = yield validateBlocksFilterOptions({
             id,
             data: fullData,
             filterOptions: field.filterOptions,
@@ -648,7 +654,7 @@ export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Prom
           },
         )
 
-        await Promise.all(promises)
+        yield allSync(promises)
 
         // Add values to field state
         if (data[field.name] === null) {
@@ -681,7 +687,7 @@ export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Prom
 
         const groupSelect = select?.[field.name]
 
-        await iterateFields({
+        yield iterateFields({
           id,
           addErrorPathToParent,
           anyParentLocalized: field.localized || anyParentLocalized,
@@ -737,7 +743,7 @@ export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Prom
           }
 
           if (typeof field.filterOptions === 'function') {
-            const query = await resolveFilterOptions(field.filterOptions, {
+            const query = yield resolveFilterOptions(field.filterOptions, {
               id,
               blockData,
               data: fullData,
@@ -810,7 +816,7 @@ export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Prom
 
       case 'select': {
         if (typeof field.filterOptions === 'function') {
-          fieldState.selectFilterOptions = await field.filterOptions({
+          fieldState.selectFilterOptions = yield field.filterOptions({
             data: fullData,
             options: field.options,
             req,
@@ -860,7 +866,7 @@ export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Prom
       }
     }
 
-    await iterateFields({
+    yield iterateFields({
       id,
       mockRSCs,
       select,
@@ -947,7 +953,7 @@ export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Prom
       tabSelect = select
     }
 
-    return iterateFields({
+    return yield iterateFields({
       id,
       addErrorPathToParent: addErrorPathToParentArg,
       anyParentLocalized: field.localized || anyParentLocalized,
@@ -988,7 +994,7 @@ export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Prom
       }
     }
 
-    return iterateFields({
+    return yield iterateFields({
       id,
       addErrorPathToParent: addErrorPathToParentArg,
       anyParentLocalized: fieldIsLocalized(field) || anyParentLocalized,
@@ -1076,3 +1082,6 @@ export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Prom
     })
   }
 }
+
+export const addFieldStatePromise = (args: AddFieldStatePromiseArgs): Promise<void> | typeof SYNC =>
+  drive(addFieldStateGen(args))

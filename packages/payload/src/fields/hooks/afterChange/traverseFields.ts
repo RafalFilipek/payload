@@ -4,6 +4,7 @@ import type { RequestContext } from '../../../index.js'
 import type { JsonObject, PayloadRequest } from '../../../types/index.js'
 import type { Field, TabAsField } from '../../config/types.js'
 
+import { allSync, subtreeHasHooks, type SYNC } from '../drive.js'
 import { promise } from './promise.js'
 
 type Args = {
@@ -34,7 +35,8 @@ type Args = {
   siblingFields?: (Field | TabAsField)[]
 }
 
-export const traverseFields = async ({
+// Digit: returns SYNC when every field finished synchronously, otherwise a promise (drive.ts).
+export const traverseFields = ({
   blockData,
   collection,
   context,
@@ -54,10 +56,14 @@ export const traverseFields = async ({
   siblingData,
   siblingDoc,
   siblingFields,
-}: Args): Promise<void> => {
-  const promises: Promise<void>[] = []
+}: Args): Promise<unknown> | typeof SYNC => {
+  const promises: (Promise<void> | typeof SYNC)[] = []
 
   fields.forEach((field, fieldIndex) => {
+    // Digit: nothing under this field runs an afterChange hook, so the walk would only copy objects.
+    if (!subtreeHasHooks(field, 'afterChange', req.payload)) {
+      return
+    }
     promises.push(
       promise({
         blockData,
@@ -84,5 +90,5 @@ export const traverseFields = async ({
     )
   })
 
-  await Promise.all(promises)
+  return allSync(promises)
 }

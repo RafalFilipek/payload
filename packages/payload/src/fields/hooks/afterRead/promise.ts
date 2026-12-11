@@ -10,14 +10,16 @@ import type {
   SelectType,
 } from '../../../types/index.js'
 import type { Block, Field, TabAsField } from '../../config/types.js'
+import type { SYNC } from '../drive.js'
 import type { AfterReadArgs } from './index.js'
 
 import { MissingEditorProp } from '../../../errors/index.js'
 import { getBlockSelect } from '../../../utilities/getBlockSelect.js'
 import { stripUnselectedFields } from '../../../utilities/stripUnselectedFields.js'
 import { fieldAffectsData, fieldShouldBeLocalized, tabHasName } from '../../config/types.js'
-import { getDefaultValue } from '../../getDefaultValue.js'
+import { getDefaultValueSync } from '../../getDefaultValue.js'
 import { getFieldPaths } from '../../getFieldPaths.js'
+import { drive, maybe, tabsAsFields } from '../drive.js'
 import { relationshipPopulationPromise } from './relationshipPopulationPromise.js'
 import { traverseFields } from './traverseFields.js'
 import { virtualFieldPopulationPromise } from './virtualFieldPopulationPromise.js'
@@ -79,7 +81,9 @@ type Args = {
 // - Execute read access control
 // - Populate relationships
 
-export const promise = async ({
+// Digit: a generator run by ../drive.ts (`yield` where Payload had `await`, path segments built only
+// when used), so a field without async work finishes synchronously.
+function* promiseGen({
   blockData,
   collection,
   context,
@@ -111,7 +115,7 @@ export const promise = async ({
   siblingFields,
   triggerAccessControl = true,
   triggerHooks = true,
-}: Args): Promise<void> => {
+}: Args): Generator<unknown, void, any> {
   const { indexPath, path, schemaPath } = getFieldPaths({
     field,
     index: fieldIndex,
@@ -121,9 +125,14 @@ export const promise = async ({
   })
 
   const fieldAffectsDataResult = fieldAffectsData(field)
-  const pathSegments = path ? path.split('.') : []
-  const schemaPathSegments = schemaPath ? schemaPath.split('.') : []
-  const indexPathSegments = indexPath ? indexPath.split('-').filter(Boolean)?.map(Number) : []
+  let pathSegmentsCache: string[] | undefined
+  const pathSegmentsOf = (): string[] => (pathSegmentsCache ??= path ? path.split('.') : [])
+  let schemaPathSegmentsCache: string[] | undefined
+  const schemaPathSegmentsOf = (): string[] =>
+    (schemaPathSegmentsCache ??= schemaPath ? schemaPath.split('.') : [])
+  let indexPathSegmentsCache: number[] | undefined
+  const indexPathSegmentsOf = (): number[] =>
+    (indexPathSegmentsCache ??= indexPath ? indexPath.split('-').filter(Boolean)?.map(Number) : [])
   let removedFieldValue = false
 
   const isTopLevelIDField = fieldAffectsDataResult && field.name === 'id' && fieldDepth === 0
@@ -285,7 +294,7 @@ export const promise = async ({
       for (const hook of field.hooks.afterRead) {
         if (shouldRunHookOnAllLocales) {
           const localesAndValues = Object.entries(siblingDoc[field.name])
-          await Promise.all(
+          yield Promise.all(
             localesAndValues.map(async ([localeKey, value]) => {
               const hookedValue = await hook({
                 blockData,
@@ -298,13 +307,13 @@ export const promise = async ({
                 field,
                 findMany,
                 global,
-                indexPath: indexPathSegments,
+                indexPath: indexPathSegmentsOf(),
                 operation: 'read',
                 originalDoc: doc,
                 overrideAccess,
-                path: pathSegments,
+                path: pathSegmentsOf(),
                 req,
-                schemaPath: schemaPathSegments,
+                schemaPath: schemaPathSegmentsOf(),
                 showHiddenFields,
                 siblingData: siblingDoc,
                 siblingFields: siblingFields!,
@@ -317,7 +326,7 @@ export const promise = async ({
             }),
           )
         } else {
-          const hookedValue = await hook({
+          const hookedValue = yield hook({
             blockData,
             collection,
             context,
@@ -328,13 +337,13 @@ export const promise = async ({
             field,
             findMany,
             global,
-            indexPath: indexPathSegments,
+            indexPath: indexPathSegmentsOf(),
             operation: 'read',
             originalDoc: doc,
             overrideAccess,
-            path: pathSegments,
+            path: pathSegmentsOf(),
             req,
-            schemaPath: schemaPathSegments,
+            schemaPath: schemaPathSegmentsOf(),
             showHiddenFields,
             siblingData: siblingDoc,
             siblingFields: siblingFields!,
@@ -375,7 +384,7 @@ export const promise = async ({
     if (triggerAccessControl && field.access && field.access.read) {
       const canReadField = overrideAccess
         ? true
-        : await field.access.read(
+        : yield field.access.read(
             collection
               ? {
                   id: doc.id as number | string,
@@ -411,13 +420,15 @@ export const promise = async ({
       typeof siblingDoc[field.name!] === 'undefined' &&
       typeof field.defaultValue !== 'undefined'
     ) {
-      siblingDoc[field.name!] = await getDefaultValue({
-        defaultValue: field.defaultValue,
-        locale: locale!,
-        req,
-        user: req.user,
-        value: siblingDoc[field.name!],
-      })
+      siblingDoc[field.name!] = yield maybe(
+        getDefaultValueSync({
+          defaultValue: field.defaultValue,
+          locale: locale!,
+          req,
+          user: req.user,
+          value: siblingDoc[field.name!],
+        }),
+      )
     }
 
     if (field.type === 'relationship' || field.type === 'upload' || field.type === 'join') {
@@ -809,7 +820,7 @@ export const promise = async ({
           if (shouldRunHookOnAllLocales) {
             const localesAndValues = Object.entries(siblingDoc[field.name])
 
-            await Promise.all(
+            yield Promise.all(
               localesAndValues.map(async ([locale, value]) => {
                 const hookedValue = await hook({
                   collection,
@@ -824,17 +835,17 @@ export const promise = async ({
                   findMany,
                   flattenLocales,
                   global,
-                  indexPath: indexPathSegments,
+                  indexPath: indexPathSegmentsOf(),
                   locale,
                   operation: 'read',
                   originalDoc: doc,
                   overrideAccess,
                   parentIsLocalized: parentIsLocalized!,
-                  path: pathSegments,
+                  path: pathSegmentsOf(),
                   populate,
                   populationPromises,
                   req,
-                  schemaPath: schemaPathSegments,
+                  schemaPath: schemaPathSegmentsOf(),
                   showHiddenFields,
                   siblingData: siblingDoc,
                   triggerAccessControl,
@@ -848,7 +859,7 @@ export const promise = async ({
               }),
             )
           } else {
-            const hookedValue = await hook({
+            const hookedValue = yield hook({
               collection,
               context,
               currentDepth,
@@ -861,17 +872,17 @@ export const promise = async ({
               findMany,
               flattenLocales,
               global,
-              indexPath: indexPathSegments,
+              indexPath: indexPathSegmentsOf(),
               locale: locale!,
               operation: 'read',
               originalDoc: doc,
               overrideAccess,
               parentIsLocalized: parentIsLocalized!,
-              path: pathSegments,
+              path: pathSegmentsOf(),
               populate,
               populationPromises,
               req,
-              schemaPath: schemaPathSegments,
+              schemaPath: schemaPathSegmentsOf(),
               showHiddenFields,
               siblingData: siblingDoc,
               triggerAccessControl,
@@ -1014,7 +1025,7 @@ export const promise = async ({
         fallbackLocale,
         fieldDepth,
         fieldPromises,
-        fields: field.tabs.map((tab) => ({ ...tab, type: 'tab' })),
+        fields: tabsAsFields(field),
         findMany,
         flattenLocales,
         global,
@@ -1042,3 +1053,5 @@ export const promise = async ({
     }
   }
 }
+
+export const promise = (args: Args): Promise<void> | typeof SYNC => drive(promiseGen(args))

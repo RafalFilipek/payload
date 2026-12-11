@@ -5,6 +5,7 @@ import type { BeforeValidateOperation, JsonObject, PayloadRequest } from '../../
 import type { Field, TabAsField } from '../../config/types.js'
 
 import { unflattenData } from '../../../utilities/unflattenData.js'
+import { allSync, type SYNC } from '../drive.js'
 import { promise } from './promise.js'
 
 type Args<T> = {
@@ -42,7 +43,8 @@ type Args<T> = {
   siblingDoc: JsonObject
 }
 
-export const traverseFields = async <T>({
+// Digit: returns SYNC when every field finished synchronously, otherwise a promise (drive.ts).
+export const traverseFields = <T>({
   id,
   blockData,
   collection,
@@ -63,10 +65,10 @@ export const traverseFields = async <T>({
   req,
   siblingData,
   siblingDoc,
-}: Args<T>): Promise<void> => {
+}: Args<T>): Promise<unknown> | typeof SYNC => {
   unflattenData(siblingData)
 
-  const promises: Promise<void>[] = []
+  const promises: (Promise<void> | typeof SYNC)[] = []
 
   fields.forEach((field, fieldIndex) => {
     promises.push(
@@ -97,5 +99,5 @@ export const traverseFields = async <T>({
     )
   })
 
-  await Promise.all(promises)
+  return allSync(promises)
 }

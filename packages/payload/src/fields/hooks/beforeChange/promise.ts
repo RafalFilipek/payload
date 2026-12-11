@@ -4,6 +4,7 @@ import type { ValidationFieldError } from '../../../errors/index.js'
 import type { SanitizedGlobalConfig } from '../../../globals/config/types.js'
 import type { FieldOperation, JsonObject, PayloadRequest } from '../../../types/index.js'
 import type { Block, Field, TabAsField, Validate } from '../../config/types.js'
+import type { SYNC } from '../drive.js'
 
 import { MissingEditorProp } from '../../../errors/index.js'
 import { type RequestContext, validateBlocksFilterOptions } from '../../../index.js'
@@ -11,6 +12,7 @@ import { getTranslatedLabel } from '../../../utilities/getTranslatedLabel.js'
 import { isolateObjectProperty } from '../../../utilities/isolateObjectProperty.js'
 import { fieldAffectsData, fieldShouldBeLocalized, tabHasName } from '../../config/types.js'
 import { getFieldPaths } from '../../getFieldPaths.js'
+import { allSync, drive, maybe, tabsAsFields } from '../drive.js'
 import { flattenValidationData } from './flattenValidationData.js'
 import { getExistingRowDoc } from './getExistingRowDoc.js'
 import { traverseFields } from './traverseFields.js'
@@ -80,7 +82,9 @@ type Args = {
 // - beforeDuplicate hooks (if duplicate)
 // - Unflatten locales
 
-export const promise = async ({
+// Digit: a generator run by ../drive.ts (`yield` where Payload had `await`, path segments built only
+// when used), so a field without async work finishes synchronously.
+function* promiseGen({
   id,
   blockData,
   blockFields,
@@ -112,7 +116,7 @@ export const promise = async ({
   skipValidation,
   submittedTopLevelFieldNames,
   validationDataCache,
-}: Args): Promise<void> => {
+}: Args): Generator<unknown, void, any> {
   const { indexPath, path, schemaPath } = getFieldPaths({
     field,
     index: fieldIndex,
@@ -125,16 +129,21 @@ export const promise = async ({
   const defaultLocale = localization ? localization?.defaultLocale : 'en'
   const operationLocale = req.locale || defaultLocale
 
-  const pathSegments = path ? path.split('.') : []
-  const schemaPathSegments = schemaPath ? schemaPath.split('.') : []
-  const indexPathSegments = indexPath ? indexPath.split('-').filter(Boolean)?.map(Number) : []
+  let pathSegmentsCache: string[] | undefined
+  const pathSegmentsOf = (): string[] => (pathSegmentsCache ??= path ? path.split('.') : [])
+  let schemaPathSegmentsCache: string[] | undefined
+  const schemaPathSegmentsOf = (): string[] =>
+    (schemaPathSegmentsCache ??= schemaPath ? schemaPath.split('.') : [])
+  let indexPathSegmentsCache: number[] | undefined
+  const indexPathSegmentsOf = (): number[] =>
+    (indexPathSegmentsCache ??= indexPath ? indexPath.split('-').filter(Boolean)?.map(Number) : [])
 
   const passesCondition = field.admin?.condition
     ? Boolean(
         field.admin.condition(data, siblingData, {
           blockData: blockData!,
           operation,
-          path: pathSegments,
+          path: pathSegmentsOf(),
           user: req.user,
         }),
       )
@@ -142,7 +151,7 @@ export const promise = async ({
   const isOutsideSubmittedFieldScope =
     submittedTopLevelFieldNames !== undefined &&
     fieldAffectsData(field) &&
-    !submittedTopLevelFieldNames.has(pathSegments[0]!)
+    !submittedTopLevelFieldNames.has(pathSegmentsOf()[0]!)
   let skipValidationFromHere = skipValidation || isOutsideSubmittedFieldScope || !passesCondition
 
   if (fieldAffectsData(field)) {
@@ -164,7 +173,7 @@ export const promise = async ({
         // Digit: a hook may change `data` or `siblingData`: merges built for validators before it
         // started or before it ended are not reused (validationDataCache.ts).
         invalidateValidationData(validationDataCache)
-        const hookedValue = await hook({
+        const hookedValue = yield hook({
           blockData,
           collection,
           context,
@@ -172,15 +181,15 @@ export const promise = async ({
           draft,
           field,
           global,
-          indexPath: indexPathSegments,
+          indexPath: indexPathSegmentsOf(),
           operation,
           originalDoc: doc,
           overrideAccess,
-          path: pathSegments,
+          path: pathSegmentsOf(),
           previousSiblingDoc: siblingDoc,
           previousValue: siblingDoc[field.name],
           req,
-          schemaPath: schemaPathSegments,
+          schemaPath: schemaPathSegmentsOf(),
           siblingData,
           siblingDocWithLocales,
           siblingFields: siblingFields!,
@@ -305,30 +314,32 @@ export const promise = async ({
               },
             }
 
-        validationResult = await validateFn(value as never, {
-          ...field,
-          id,
-          blockData: localeContext.blockData!,
-          collectionSlug: collection?.slug,
-          // Digit: read when the validator reads it (lazyMergeForValidation).
-          get data() {
-            return localeContext.data
-          },
-          event: 'submit',
-          // @ts-expect-error generic validation options cannot infer JSON fields
-          jsonError,
-          operation,
-          overrideAccess,
-          path: pathSegments,
-          preferences: { fields: {} },
-          previousValue: locale
-            ? (siblingDoc[field.name] as JsonObject)?.[locale]
-            : siblingDoc[field.name],
-          req: validationReq,
-          get siblingData() {
-            return localeContext.siblingData
-          },
-        })
+        validationResult = yield maybe(
+          validateFn(value as never, {
+            ...field,
+            id,
+            blockData: localeContext.blockData!,
+            collectionSlug: collection?.slug,
+            // Digit: read when the validator reads it (lazyMergeForValidation).
+            get data() {
+              return localeContext.data
+            },
+            event: 'submit',
+            // @ts-expect-error generic validation options cannot infer JSON fields
+            jsonError,
+            operation,
+            overrideAccess,
+            path: pathSegmentsOf(),
+            preferences: { fields: {} },
+            previousValue: locale
+              ? (siblingDoc[field.name] as JsonObject)?.[locale]
+              : siblingDoc[field.name],
+            req: validationReq,
+            get siblingData() {
+              return localeContext.siblingData
+            },
+          }),
+        )
 
         if (typeof validationResult === 'string') {
           failedLocale = locale
@@ -342,7 +353,7 @@ export const promise = async ({
         if (field.type === 'blocks' && field.filterOptions) {
           // Re-run filteroptions. If the validation error is due to filteroptions, we need to add error paths to all the blocks
           // that are no longer valid
-          const validationResult = await validateBlocksFilterOptions({
+          const validationResult = yield validateBlocksFilterOptions({
             id,
             data,
             filterOptions: field.filterOptions,
@@ -445,7 +456,7 @@ export const promise = async ({
       const rows = siblingData[field.name]
 
       if (Array.isArray(rows)) {
-        const promises: Promise<void>[] = []
+        const promises: unknown[] = []
 
         rows.forEach((row, rowIndex) => {
           promises.push(
@@ -492,7 +503,7 @@ export const promise = async ({
           )
         })
 
-        await Promise.all(promises)
+        yield allSync(promises)
       }
 
       break
@@ -501,7 +512,7 @@ export const promise = async ({
     case 'blocks': {
       const rows = siblingData[field.name]
       if (Array.isArray(rows)) {
-        const promises: Promise<void>[] = []
+        const promises: unknown[] = []
 
         rows.forEach((row, rowIndex) => {
           const rowSiblingDoc = getExistingRowDoc(row as JsonObject, siblingDoc[field.name])
@@ -576,7 +587,7 @@ export const promise = async ({
           }
         })
 
-        await Promise.all(promises)
+        yield allSync(promises)
       }
 
       break
@@ -584,7 +595,7 @@ export const promise = async ({
 
     case 'collapsible':
     case 'row': {
-      await traverseFields({
+      yield traverseFields({
         id,
         blockData,
         blockFields,
@@ -671,7 +682,7 @@ export const promise = async ({
 
       const fallbackLabel = field?.label || (isNamedGroup ? field.name : field?.type)
 
-      await traverseFields({
+      yield traverseFields({
         id,
         blockData,
         blockFields,
@@ -745,7 +756,7 @@ export const promise = async ({
         for (const hook of editor.hooks.beforeChange) {
           // Digit: see the field hooks above.
           invalidateValidationData(validationDataCache)
-          const hookedValue = await hook({
+          const hookedValue = yield hook({
             collection,
             context,
             data,
@@ -761,17 +772,17 @@ export const promise = async ({
                     getTranslatedLabel(field?.label || field?.name, req.i18n),
                   ),
             global,
-            indexPath: indexPathSegments,
+            indexPath: indexPathSegmentsOf(),
             mergeLocaleActions,
             operation,
             originalDoc: doc,
             overrideAccess,
             parentIsLocalized,
-            path: pathSegments,
+            path: pathSegmentsOf(),
             previousSiblingDoc: siblingDoc,
             previousValue: siblingDoc[field.name],
             req,
-            schemaPath: schemaPathSegments,
+            schemaPath: schemaPathSegmentsOf(),
             siblingData,
             siblingDocWithLocales,
             skipValidation: skipValidationFromHere,
@@ -817,7 +828,7 @@ export const promise = async ({
         tabSiblingDocWithLocales = siblingDocWithLocales![field.name] as JsonObject
       }
 
-      await traverseFields({
+      yield traverseFields({
         id,
         blockData,
         blockFields,
@@ -859,7 +870,7 @@ export const promise = async ({
     }
 
     case 'tabs': {
-      await traverseFields({
+      yield traverseFields({
         id,
         blockData,
         blockFields,
@@ -874,7 +885,7 @@ export const promise = async ({
           field?.label === false
             ? fieldLabelPath
             : buildFieldLabel(fieldLabelPath, getTranslatedLabel(field?.label || '', req.i18n)),
-        fields: field.tabs.map((tab) => ({ ...tab, type: 'tab' })),
+        fields: tabsAsFields(field),
         global,
         isValidationOperation,
         mergeLocaleActions,
@@ -902,6 +913,8 @@ export const promise = async ({
     }
   }
 }
+
+export const promise = (args: Args): Promise<void> | typeof SYNC => drive(promiseGen(args))
 
 function hasInvalidFieldValueShape({
   field,

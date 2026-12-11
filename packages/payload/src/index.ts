@@ -1997,12 +1997,18 @@ export type {
 } from './fields/config/types.js'
 
 export { getDefaultValue } from './fields/getDefaultValue.js'
-export { traverseFields as afterChangeTraverseFields } from './fields/hooks/afterChange/traverseFields.js'
+// Digit: the walks may finish synchronously inside (fields/hooks/drive.ts); what other packages call keeps returning a promise.
+import { traverseFields as digitAfterChangeTraverseFields } from './fields/hooks/afterChange/traverseFields.js'
+import { promise as digitAfterReadPromise } from './fields/hooks/afterRead/promise.js'
+import { traverseFields as digitBeforeChangeTraverseFields } from './fields/hooks/beforeChange/traverseFields.js'
+import { traverseFields as digitBeforeValidateTraverseFields } from './fields/hooks/beforeValidate/traverseFields.js'
+import { asPromise as digitAsPromise } from './fields/hooks/drive.js'
+export const afterChangeTraverseFields = digitAsPromise(digitAfterChangeTraverseFields)
 
-export { promise as afterReadPromise } from './fields/hooks/afterRead/promise.js'
+export const afterReadPromise = digitAsPromise(digitAfterReadPromise)
 export { traverseFields as afterReadTraverseFields } from './fields/hooks/afterRead/traverseFields.js'
-export { traverseFields as beforeChangeTraverseFields } from './fields/hooks/beforeChange/traverseFields.js'
-export { traverseFields as beforeValidateTraverseFields } from './fields/hooks/beforeValidate/traverseFields.js'
+export const beforeChangeTraverseFields = digitAsPromise(digitBeforeChangeTraverseFields)
+export const beforeValidateTraverseFields = digitAsPromise(digitBeforeValidateTraverseFields)
 
 export { sortableFieldTypes } from './fields/sortableFieldTypes.js'
 

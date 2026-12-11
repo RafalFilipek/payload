@@ -32,3 +32,36 @@ export async function getFallbackValue({
 
   return fallbackValue
 }
+
+// Digit: same as getFallbackValue, but returns a promise only when a defaultValue function runs, so a
+// field without one finishes synchronously (hooks/drive.ts).
+export function getFallbackValueSync({
+  field,
+  isDocumentValueAllowed = true,
+  req,
+  siblingDoc,
+}: {
+  field: FieldAffectingData
+  isDocumentValueAllowed?: boolean
+  req: PayloadRequest
+  siblingDoc: JsonObject
+}): JsonValue | Promise<JsonValue> {
+  if ('name' in field && field.name) {
+    if (isDocumentValueAllowed && typeof siblingDoc[field.name] !== 'undefined') {
+      return deepCopyObjectSimple(siblingDoc[field.name])
+    } else if ('defaultValue' in field && typeof field.defaultValue !== 'undefined') {
+      if (typeof field.defaultValue === 'function') {
+        return getDefaultValue({
+          defaultValue: field.defaultValue,
+          locale: req.locale || '',
+          req,
+          user: req.user,
+        })
+      }
+      return typeof field.defaultValue === 'object'
+        ? deepCopyObjectSimple(field.defaultValue)
+        : field.defaultValue
+    }
+  }
+  return undefined
+}

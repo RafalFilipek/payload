@@ -6,6 +6,7 @@ import type { FieldOperation, JsonObject, PayloadRequest } from '../../../types/
 import type { Field, TabAsField } from '../../config/types.js'
 import type { ValidationDataCache } from './validationDataCache.js'
 
+import { allSync, type SYNC } from '../drive.js'
 import { promise } from './promise.js'
 
 type Args = {
@@ -71,7 +72,8 @@ type Args = {
  * - Transform data for storage
  * - Unflatten locales. The input `data` is the normal document for one locale. The output result will become the document with locales.
  */
-export const traverseFields = async ({
+// Digit: returns SYNC when every field finished synchronously, otherwise a promise (drive.ts).
+export const traverseFields = ({
   id,
   blockData,
   blockFields,
@@ -101,8 +103,8 @@ export const traverseFields = async ({
   skipValidation,
   submittedTopLevelFieldNames,
   validationDataCache,
-}: Args): Promise<void> => {
-  const promises: Promise<void>[] = []
+}: Args): Promise<unknown> | typeof SYNC => {
+  const promises: (Promise<void> | typeof SYNC)[] = []
 
   fields.forEach((field, fieldIndex) => {
     promises.push(
@@ -142,5 +144,5 @@ export const traverseFields = async ({
     )
   })
 
-  await Promise.all(promises)
+  return allSync(promises)
 }

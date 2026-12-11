@@ -10,6 +10,7 @@ import type {
 } from '../../../types/index.js'
 import type { Field, TabAsField } from '../../config/types.js'
 
+import { SYNC } from '../drive.js'
 import { promise } from './promise.js'
 
 type Args = {
@@ -92,40 +93,42 @@ export const traverseFields = ({
   triggerHooks = true,
 }: Args): void => {
   fields.forEach((field, fieldIndex) => {
-    fieldPromises.push(
-      promise({
-        blockData,
-        collection,
-        context,
-        currentDepth,
-        depth,
-        doc,
-        draft,
-        fallbackLocale,
-        field,
-        fieldDepth,
-        fieldIndex,
-        fieldPromises,
-        findMany,
-        flattenLocales,
-        global,
-        locale,
-        overrideAccess,
-        parentIndexPath,
-        parentIsLocalized,
-        parentPath,
-        parentSchemaPath,
-        populate,
-        populationPromises,
-        req,
-        select,
-        selectMode,
-        showHiddenFields,
-        siblingDoc,
-        siblingFields: fields,
-        triggerAccessControl,
-        triggerHooks,
-      }),
-    )
+    const result = promise({
+      blockData,
+      collection,
+      context,
+      currentDepth,
+      depth,
+      doc,
+      draft,
+      fallbackLocale,
+      field,
+      fieldDepth,
+      fieldIndex,
+      fieldPromises,
+      findMany,
+      flattenLocales,
+      global,
+      locale,
+      overrideAccess,
+      parentIndexPath,
+      parentIsLocalized,
+      parentPath,
+      parentSchemaPath,
+      populate,
+      populationPromises,
+      req,
+      select,
+      selectMode,
+      showHiddenFields,
+      siblingDoc,
+      siblingFields: fields,
+      triggerAccessControl,
+      triggerHooks,
+    })
+    // Digit: a field that finished synchronously leaves nothing to wait for (drive.ts).
+    if (result !== SYNC) {
+      fieldPromises.push(result)
+    }
   })
 }

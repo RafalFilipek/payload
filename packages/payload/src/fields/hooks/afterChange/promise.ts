@@ -4,10 +4,12 @@ import type { SanitizedGlobalConfig } from '../../../globals/config/types.js'
 import type { RequestContext } from '../../../index.js'
 import type { JsonObject, PayloadRequest } from '../../../types/index.js'
 import type { Block, Field, TabAsField } from '../../config/types.js'
+import type { SYNC } from '../drive.js'
 
 import { MissingEditorProp } from '../../../errors/index.js'
 import { fieldAffectsData, tabHasName } from '../../config/types.js'
 import { getFieldPaths } from '../../getFieldPaths.js'
+import { allSync, drive, tabsAsFields } from '../drive.js'
 import { traverseFields } from './traverseFields.js'
 
 type Args = {
@@ -39,7 +41,9 @@ type Args = {
 // This function is responsible for the following actions, in order:
 // - Execute field hooks
 
-export const promise = async ({
+// Digit: a generator run by ../drive.ts (`yield` where Payload had `await`, path segments built only
+// when used), so a field without async work finishes synchronously.
+function* promiseGen({
   blockData,
   collection,
   context,
@@ -60,7 +64,7 @@ export const promise = async ({
   siblingData,
   siblingDoc,
   siblingFields,
-}: Args): Promise<void> => {
+}: Args): Generator<unknown, void, any> {
   const { indexPath, path, schemaPath } = getFieldPaths({
     field,
     index: fieldIndex,
@@ -69,9 +73,14 @@ export const promise = async ({
     parentSchemaPath,
   })
 
-  const pathSegments = path ? path.split('.') : []
-  const schemaPathSegments = schemaPath ? schemaPath.split('.') : []
-  const indexPathSegments = indexPath ? indexPath.split('-').filter(Boolean)?.map(Number) : []
+  let pathSegmentsCache: string[] | undefined
+  const pathSegmentsOf = (): string[] => (pathSegmentsCache ??= path ? path.split('.') : [])
+  let schemaPathSegmentsCache: string[] | undefined
+  const schemaPathSegmentsOf = (): string[] =>
+    (schemaPathSegmentsCache ??= schemaPath ? schemaPath.split('.') : [])
+  let indexPathSegmentsCache: number[] | undefined
+  const indexPathSegmentsOf = (): number[] =>
+    (indexPathSegmentsCache ??= indexPath ? indexPath.split('-').filter(Boolean)?.map(Number) : [])
   const getNestedValue = (data: JsonObject, path: string[]) =>
     path.reduce((acc, key) => (acc && acc[key] !== undefined ? acc[key] : undefined), data)
   const previousValData =
@@ -83,7 +92,7 @@ export const promise = async ({
     // Execute hooks
     if ('hooks' in field && field.hooks?.afterChange) {
       for (const hook of field.hooks.afterChange) {
-        const hookedValue = await hook({
+        const hookedValue = yield hook({
           blockData,
           collection,
           context,
@@ -91,19 +100,19 @@ export const promise = async ({
           draft,
           field,
           global,
-          indexPath: indexPathSegments,
+          indexPath: indexPathSegmentsOf(),
           operation,
           originalDoc: doc,
-          path: pathSegments,
+          path: pathSegmentsOf(),
           previousDoc,
           previousSiblingDoc,
           previousValue:
-            getNestedValue(previousValData, pathSegments) ?? previousValData?.[field.name],
+            getNestedValue(previousValData, pathSegmentsOf()) ?? previousValData?.[field.name],
           req,
-          schemaPath: schemaPathSegments,
+          schemaPath: schemaPathSegmentsOf(),
           siblingData,
           siblingFields: siblingFields!,
-          value: getNestedValue(siblingDoc, pathSegments) ?? siblingDoc?.[field.name],
+          value: getNestedValue(siblingDoc, pathSegmentsOf()) ?? siblingDoc?.[field.name],
         })
 
         if (hookedValue !== undefined) {
@@ -119,7 +128,7 @@ export const promise = async ({
       const rows = siblingDoc[field.name]
 
       if (Array.isArray(rows)) {
-        const promises: Promise<void>[] = []
+        const promises: unknown[] = []
         rows.forEach((row, rowIndex) => {
           promises.push(
             traverseFields({
@@ -144,7 +153,7 @@ export const promise = async ({
             }),
           )
         })
-        await Promise.all(promises)
+        yield allSync(promises)
       }
 
       break
@@ -154,7 +163,7 @@ export const promise = async ({
       const rows = siblingDoc[field.name]
 
       if (Array.isArray(rows)) {
-        const promises: Promise<void>[] = []
+        const promises: unknown[] = []
 
         rows.forEach((row, rowIndex) => {
           const blockTypeToMatch = (row as JsonObject).blockType
@@ -193,7 +202,7 @@ export const promise = async ({
           }
         })
 
-        await Promise.all(promises)
+        yield allSync(promises)
       }
 
       break
@@ -201,7 +210,7 @@ export const promise = async ({
 
     case 'collapsible':
     case 'row': {
-      await traverseFields({
+      yield traverseFields({
         blockData,
         collection,
         context,
@@ -227,7 +236,7 @@ export const promise = async ({
 
     case 'group': {
       if (fieldAffectsData(field)) {
-        await traverseFields({
+        yield traverseFields({
           blockData,
           collection,
           context,
@@ -248,7 +257,7 @@ export const promise = async ({
           siblingDoc: (siblingDoc?.[field.name] as JsonObject) || {},
         })
       } else {
-        await traverseFields({
+        yield traverseFields({
           blockData,
           collection,
           context,
@@ -286,24 +295,24 @@ export const promise = async ({
 
       if (editor?.hooks?.afterChange?.length) {
         for (const hook of editor.hooks.afterChange) {
-          const hookedValue = await hook({
+          const hookedValue = yield hook({
             collection,
             context,
             data,
             draft,
             field,
             global,
-            indexPath: indexPathSegments,
+            indexPath: indexPathSegmentsOf(),
             operation,
             originalDoc: doc,
             parentIsLocalized,
-            path: pathSegments,
+            path: pathSegmentsOf(),
             previousDoc,
             previousSiblingDoc,
             previousValue:
-              getNestedValue(previousValData, pathSegments) ?? previousValData?.[field.name],
+              getNestedValue(previousValData, pathSegmentsOf()) ?? previousValData?.[field.name],
             req,
-            schemaPath: schemaPathSegments,
+            schemaPath: schemaPathSegmentsOf(),
             siblingData,
             value: siblingDoc?.[field.name],
           })
@@ -329,7 +338,7 @@ export const promise = async ({
         tabPreviousSiblingDoc = (previousSiblingDoc?.[field.name] ?? {}) as JsonObject
       }
 
-      await traverseFields({
+      yield traverseFields({
         blockData,
         collection,
         context,
@@ -354,14 +363,14 @@ export const promise = async ({
     }
 
     case 'tabs': {
-      await traverseFields({
+      yield traverseFields({
         blockData,
         collection,
         context,
         data,
         doc,
         draft,
-        fields: field.tabs.map((tab) => ({ ...tab, type: 'tab' })),
+        fields: tabsAsFields(field),
         global,
         operation,
         parentIndexPath: indexPath,
@@ -383,3 +392,5 @@ export const promise = async ({
     }
   }
 }
+
+export const promise = (args: Args): Promise<void> | typeof SYNC => drive(promiseGen(args))

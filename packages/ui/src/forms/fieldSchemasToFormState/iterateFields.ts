@@ -22,6 +22,7 @@ import type { AddFieldStatePromiseArgs } from './addFieldStatePromise.js'
 import type { RenderFieldMethod } from './types.js'
 
 import { addFieldStatePromise } from './addFieldStatePromise.js'
+import { allSync, type SYNC } from './drive.js'
 
 type Args = {
   addErrorPathToParent: (fieldPath: string) => void
@@ -86,7 +87,7 @@ type Args = {
 /**
  * Flattens the fields schema and fields data
  */
-export const iterateFields = async ({
+export const iterateFields = ({
   id,
   addErrorPathToParent: addErrorPathToParentArg,
   anyParentLocalized = false,
@@ -120,8 +121,8 @@ export const iterateFields = async ({
   skipConditionChecks = false,
   skipValidation = false,
   state = {},
-}: Args): Promise<void> => {
-  const promises = []
+}: Args): Promise<unknown> | typeof SYNC => {
+  const promises: unknown[] = []
 
   fields.forEach((field, fieldIndex) => {
     let passesCondition = true
@@ -147,8 +148,6 @@ export const iterateFields = async ({
       }
     }
 
-    const pathSegments = path ? path.split('.') : []
-
     if (!skipConditionChecks) {
       try {
         passesCondition = Boolean(
@@ -157,7 +156,7 @@ export const iterateFields = async ({
                 field.admin.condition(fullData || {}, data || {}, {
                   blockData,
                   operation,
-                  path: pathSegments,
+                  path: path ? path.split('.') : [],
                   user: req.user,
                 }),
               )
@@ -216,5 +215,6 @@ export const iterateFields = async ({
     )
   })
 
-  await Promise.all(promises)
+  // Digit: SYNC when every field finished synchronously, otherwise a promise (drive.ts).
+  return allSync(promises)
 }
