@@ -2,6 +2,16 @@ import type { Data, FormState } from '../admin/types.js'
 
 import { unflatten as flatleyUnflatten } from './unflatten.js'
 
+/** Digit: every segment is a property name unflatten uses as written (no "__proto__", no "01"). */
+const plainPath = (key: string): boolean =>
+  key.split('.').every((segment) => {
+    if (segment === '__proto__') {
+      return false
+    }
+    const number = Number(segment)
+    return isNaN(number) || String(number) === segment
+  })
+
 /**
  * Returns plain data from flattened form state (`FormState`).
  *
@@ -20,10 +30,30 @@ export const getDataFromFormState = (
     return data
   }
 
-  Object.keys(fields).forEach((key) => {
+  // Digit: a key is left out when one of its ancestors is a cleared list (rows with the value 0 or
+  // null). That looked up every prefix of every key, though a cleared list with the value 0 becomes
+  // an empty array that unflatten already keeps its descendants out of. The lookup is left only for
+  // lists unflatten cannot block: the value null, a list left out of the data, a path it skips or
+  // spells differently ("__proto__", "01").
+  const keys = Object.keys(fields)
+  let checkAncestors = false
+  if (unflatten && !ignoreDisableFormData) {
+    for (const key of keys) {
+      const field = fields[key]
+      if (
+        Array.isArray(field?.rows) &&
+        (field.value === null || (field.value === 0 && (field.disableFormData || !plainPath(key))))
+      ) {
+        checkAncestors = true
+        break
+      }
+    }
+  }
+
+  keys.forEach((key) => {
     const field = fields[key]
 
-    if (unflatten && !ignoreDisableFormData) {
+    if (checkAncestors) {
       for (let index = key.indexOf('.'); index !== -1; index = key.indexOf('.', index + 1)) {
         const ancestor = fields[key.substring(0, index)]
 

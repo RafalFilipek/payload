@@ -27,6 +27,17 @@ function isBuffer(obj: any) {
   )
 }
 
+const BLOCKED = Symbol('blocked')
+
+// Digit: what `keys.sort((a, b) => a.length - b.length)` returns (a stable sort), without the sort.
+const byLength = (keys: string[]): string[] => {
+  const buckets: string[][] = []
+  for (const key of keys) {
+    ;(buckets[key.length] ??= []).push(key)
+  }
+  return buckets.flat()
+}
+
 interface Opts {
   delimiter?: string
   object?: any
@@ -71,8 +82,96 @@ export const unflatten = (target: any, opts?: Opts) => {
     return isNaN(parsedKey) || key.indexOf('.') !== -1 || opts.object ? key : parsedKey
   }
 
-  const sortedKeys = Object.keys(target).sort((keyA, keyB) => keyA.length - keyB.length)
+  // Digit: keys shortest first as before, but bucketed by length (stable, no comparator sort).
+  const sortedKeys = byLength(Object.keys(target))
   const explicitEmptyArrays = overwrite ? undefined : new Set<unknown>()
+
+  if (!overwrite) {
+    // Digit: one walk from the root per distinct parent path instead of one per key. Without
+    // `overwrite` a container, once it exists, is never replaced (a key is set before every longer
+    // key under it), so the parent found for "a.0.b" serves "a.0.c" too. A key whose segments do
+    // not map one to one to property names ("01", "", " 1") takes the old walk and drops the
+    // remembered parents, since it can reach a path another spelling already reached.
+    const parents = new Map<string, any>()
+    const step = delimiter.length
+    sortedKeys.forEach((key) => {
+      // The deepest parent path already met: walk only the segments below it.
+      let recipient: any = result
+      let start = 0
+      for (
+        let end = key.lastIndexOf(delimiter);
+        end > 0;
+        end = key.lastIndexOf(delimiter, end - 1)
+      ) {
+        const parent = parents.get(key.slice(0, end))
+        if (parent !== undefined) {
+          recipient = parent
+          start = end + step
+          break
+        }
+      }
+      if (recipient === BLOCKED) {
+        return
+      }
+      const rest = start === 0 ? key : key.slice(start)
+      const split = rest.includes(delimiter) ? rest.split(delimiter) : [rest]
+      if (hasUnsupportedFieldPathSegment({ segments: split })) {
+        return
+      }
+      let canonical = true
+      const keys = split.map((segment) => {
+        const property = getkey(segment)
+        if (typeof property === 'number' && String(property) !== segment) {
+          canonical = false
+        }
+        return property
+      })
+      const last = split.length - 1
+      let path = start === 0 ? '' : key.slice(0, start - step)
+      for (let i = 0; i < last; i++) {
+        const key1 = keys[i]
+        const currentValue = Object.hasOwn(recipient, key1) ? recipient[key1] : undefined
+        const type = Object.prototype.toString.call(currentValue)
+        const isobject = type === '[object Object]' || type === '[object Array]'
+        path = i === 0 && start === 0 ? split[0]! : path + delimiter + split[i]
+        if (
+          (!isobject && typeof currentValue !== 'undefined') ||
+          explicitEmptyArrays!.has(currentValue)
+        ) {
+          if (canonical) {
+            parents.set(path, BLOCKED)
+          }
+          recipient = BLOCKED
+          break
+        }
+        if (currentValue == null) {
+          setOwnProperty({
+            key: key1,
+            target: recipient,
+            value: typeof keys[i + 1] === 'number' && !opts.object ? [] : {},
+          })
+        }
+        recipient = recipient[key1]
+        if (canonical) {
+          parents.set(path, recipient)
+        }
+      }
+      if (!canonical) {
+        // These segments do not map one to one to property names ("01", "", " 1"): this key may
+        // reach a path that another spelling reached, so nothing remembered is trusted after it.
+        parents.clear()
+      }
+      if (recipient === BLOCKED) {
+        return
+      }
+      const value = recursive ? unflatten(target[key], opts) : target[key]
+      if (Array.isArray(value) && value.length === 0) {
+        explicitEmptyArrays!.add(value)
+      }
+      setOwnProperty({ key: keys[last], target: recipient, value })
+    })
+    return result
+  }
 
   sortedKeys.forEach((key) => {
     const split = key.split(delimiter)
