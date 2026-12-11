@@ -6,11 +6,26 @@ import {
   beforeChangeTraverseFields,
   beforeValidateTraverseFields,
   type RichTextHooks,
+  withRelationshipBatch,
 } from 'payload'
 
 import type { SanitizedServerEditorConfig } from './lexical/config/types.js'
 
 import { recurseNodeTree } from './utilities/recurseNodeTree.js'
+
+// Digit: the ids the links among `nodes` point to (`fields.doc`, `{ relationTo, value }`), as the
+// relationship check reads them.
+const linkedIDs = (nodeIDMap: Record<string, unknown>): (number | string)[] => {
+  const ids: (number | string)[] = []
+  for (const node of Object.values(nodeIDMap)) {
+    const doc = (node as { fields?: { doc?: unknown } } | undefined)?.fields?.doc
+    const value = doc && typeof doc === 'object' ? (doc as { value?: unknown }).value : undefined
+    if (typeof value === 'string' || typeof value === 'number') {
+      ids.push(value)
+    }
+  }
+  return ids
+}
 
 export const getLexicalHooks: (args: {
   editorConfig: SanitizedServerEditorConfig
@@ -357,84 +372,89 @@ export const getLexicalHooks: (args: {
           })
         }
 
-        // eslint-disable-next-line prefer-const
-        for (let [id, node] of Object.entries(nodeIDMap)) {
-          const beforeChangeHooks = editorConfig.features.nodeHooks?.beforeChange
-          const beforeChangeHooksForNode = beforeChangeHooks?.get(node.type)
-          if (beforeChangeHooksForNode) {
-            for (const hook of beforeChangeHooksForNode) {
-              if (!originalNodeIDMap[id]) {
-                console.warn(
-                  '(beforeChange) No original node found for node with id',
-                  id,
-                  'node:',
+        // Digit: the fields of every link are checked below, and the page a link points to was one query
+        // per link. All links of this field are checked with one query per collection (payload's
+        // withRelationshipBatch, the same answers).
+        await withRelationshipBatch({ ids: linkedIDs(nodeIDMap), req }, async () => {
+          // eslint-disable-next-line prefer-const
+          for (let [id, node] of Object.entries(nodeIDMap)) {
+            const beforeChangeHooks = editorConfig.features.nodeHooks?.beforeChange
+            const beforeChangeHooksForNode = beforeChangeHooks?.get(node.type)
+            if (beforeChangeHooksForNode) {
+              for (const hook of beforeChangeHooksForNode) {
+                if (!originalNodeIDMap[id]) {
+                  console.warn(
+                    '(beforeChange) No original node found for node with id',
+                    id,
+                    'node:',
+                    node,
+                    'path',
+                    path.join('.'),
+                  )
+                  continue
+                }
+                node = await hook({
+                  context,
+                  errors: errors!,
+                  mergeLocaleActions: mergeLocaleActions!,
                   node,
-                  'path',
-                  path.join('.'),
-                )
-                continue
+                  operation: operation!,
+                  originalNode: originalNodeIDMap[id],
+                  originalNodeWithLocales: originalNodeWithLocalesIDMap[id],
+                  parentRichTextFieldPath: path,
+                  parentRichTextFieldSchemaPath: schemaPath,
+                  previousNode: previousNodeIDMap[id]!,
+                  req,
+                  skipValidation: skipValidation!,
+                })
               }
-              node = await hook({
-                context,
-                errors: errors!,
-                mergeLocaleActions: mergeLocaleActions!,
-                node,
-                operation: operation!,
-                originalNode: originalNodeIDMap[id],
-                originalNodeWithLocales: originalNodeWithLocalesIDMap[id],
-                parentRichTextFieldPath: path,
-                parentRichTextFieldSchemaPath: schemaPath,
-                previousNode: previousNodeIDMap[id]!,
-                req,
-                skipValidation: skipValidation!,
-              })
+            }
+
+            const subFieldFn = editorConfig.features.getSubFields?.get(node.type)
+            const subFieldDataFn = editorConfig.features.getSubFieldsData?.get(node.type)
+
+            if (subFieldFn && subFieldDataFn) {
+              const subFields = subFieldFn({ node, req })
+              const nodeSiblingData = subFieldDataFn({ node, req }) ?? {}
+              const nodeSiblingDocWithLocales =
+                subFieldDataFn({
+                  node: originalNodeWithLocalesIDMap[id]!,
+                  req,
+                }) ?? {}
+              const nodePreviousSiblingDoc =
+                subFieldDataFn({ node: previousNodeIDMap[id]!, req }) ?? {}
+
+              if (subFields?.length) {
+                await beforeChangeTraverseFields({
+                  id,
+                  blockData: nodeSiblingData,
+                  collection,
+                  context,
+                  data: data ?? {},
+                  doc: originalDoc ?? {},
+                  docWithLocales: docWithLocales ?? {},
+                  draft,
+                  errors: errors!,
+                  fieldLabelPath,
+                  fields: subFields,
+                  global,
+                  mergeLocaleActions: mergeLocaleActions!,
+                  operation: operation!,
+                  overrideAccess,
+                  parentIndexPath: indexPath.join('-'),
+                  parentIsLocalized: parentIsLocalized || field.localized || false,
+                  parentPath: path.join('.'),
+                  parentSchemaPath: schemaPath.join('.'),
+                  req,
+                  siblingData: nodeSiblingData,
+                  siblingDoc: nodePreviousSiblingDoc,
+                  siblingDocWithLocales: nodeSiblingDocWithLocales ?? {},
+                  skipValidation,
+                })
+              }
             }
           }
-
-          const subFieldFn = editorConfig.features.getSubFields?.get(node.type)
-          const subFieldDataFn = editorConfig.features.getSubFieldsData?.get(node.type)
-
-          if (subFieldFn && subFieldDataFn) {
-            const subFields = subFieldFn({ node, req })
-            const nodeSiblingData = subFieldDataFn({ node, req }) ?? {}
-            const nodeSiblingDocWithLocales =
-              subFieldDataFn({
-                node: originalNodeWithLocalesIDMap[id]!,
-                req,
-              }) ?? {}
-            const nodePreviousSiblingDoc =
-              subFieldDataFn({ node: previousNodeIDMap[id]!, req }) ?? {}
-
-            if (subFields?.length) {
-              await beforeChangeTraverseFields({
-                id,
-                blockData: nodeSiblingData,
-                collection,
-                context,
-                data: data ?? {},
-                doc: originalDoc ?? {},
-                docWithLocales: docWithLocales ?? {},
-                draft,
-                errors: errors!,
-                fieldLabelPath,
-                fields: subFields,
-                global,
-                mergeLocaleActions: mergeLocaleActions!,
-                operation: operation!,
-                overrideAccess,
-                parentIndexPath: indexPath.join('-'),
-                parentIsLocalized: parentIsLocalized || field.localized || false,
-                parentPath: path.join('.'),
-                parentSchemaPath: schemaPath.join('.'),
-                req,
-                siblingData: nodeSiblingData,
-                siblingDoc: nodePreviousSiblingDoc,
-                siblingDocWithLocales: nodeSiblingDocWithLocales ?? {},
-                skipValidation,
-              })
-            }
-          }
-        }
+        })
 
         /**
          * within the beforeChange hook, id's may be re-generated.

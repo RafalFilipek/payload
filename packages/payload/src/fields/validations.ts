@@ -33,6 +33,7 @@ import type {
 import { isNumber } from '../utilities/isNumber.js'
 import { isValidID } from '../utilities/isValidID.js'
 import { getObjectIdHex } from '../utilities/objectIdHex.js'
+import { batchedRelationshipIDs } from './relationshipBatch.js'
 
 export type TextFieldValidation = Validate<string, unknown, unknown, TextField>
 
@@ -687,6 +688,34 @@ const validateFilterOptions: Validate<
 
           if (optionFilter === false) {
             falseCollections.push(collection)
+          }
+
+          // Digit: inside a batch (the links of one rich text field) one query serves every
+          // check of this collection, filter and access (relationshipBatch.ts).
+          const batched = await batchedRelationshipIDs({
+            collection,
+            filter: optionFilter,
+            overrideAccess: overrideAccess ?? false,
+            query: async (ids) =>
+              (
+                await req.payloadDataLoader.find({
+                  collection,
+                  depth: 0,
+                  disableErrors: true,
+                  limit: 0,
+                  overrideAccess: overrideAccess ?? false,
+                  pagination: false,
+                  req,
+                  select: { id: true },
+                  where: { and: [{ id: { in: ids } }, ...findWhere.and!.slice(1)] },
+                })
+              ).docs,
+            req,
+            valueIDs,
+          })
+          if (batched) {
+            options[collection] = batched
+            continue
           }
 
           const result = await req.payloadDataLoader.find({

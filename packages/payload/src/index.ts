@@ -2009,6 +2009,8 @@ export const afterReadPromise = digitAsPromise(digitAfterReadPromise)
 export { traverseFields as afterReadTraverseFields } from './fields/hooks/afterRead/traverseFields.js'
 export const beforeChangeTraverseFields = digitAsPromise(digitBeforeChangeTraverseFields)
 export const beforeValidateTraverseFields = digitAsPromise(digitBeforeValidateTraverseFields)
+// Digit: grouped relationship checks (fields/relationshipBatch.ts), used by richtext-lexical's hooks.
+export { withRelationshipBatch } from './fields/relationshipBatch.js'
 
 export { sortableFieldTypes } from './fields/sortableFieldTypes.js'
 
