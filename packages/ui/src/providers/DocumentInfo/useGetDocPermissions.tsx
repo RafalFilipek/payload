@@ -52,10 +52,16 @@ export const useGetDocPermissions = ({
             : null
 
         if (docAccessPath) {
+          // Digit: one request answers both the rights and "may publish" (`publishPermission`, our patch of
+          // payload's access endpoint), instead of sending the whole document twice and working out the
+          // full rights a second time only to read `.update`.
           const res = await fetch(
             formatAdminURL({
               apiRoute: api,
-              path: `${docAccessPath}${qs.stringify(params, { addQueryPrefix: true })}`,
+              path: `${docAccessPath}${qs.stringify(
+                { ...params, publishPermission: 'true' },
+                { addQueryPrefix: true },
+              )}`,
             }),
             {
               body: JSON.stringify({
@@ -71,26 +77,9 @@ export const useGetDocPermissions = ({
             },
           )
 
-          const json: SanitizedDocumentPermissions = await res.json()
-
-          const publishedAccessJSON = await fetch(
-            formatAdminURL({
-              apiRoute: api,
-              path: `${docAccessPath}${qs.stringify(params, { addQueryPrefix: true })}`,
-            }),
-            {
-              body: JSON.stringify({
-                ...(data?.doc || data || {}),
-                _status: 'published',
-              }),
-              credentials: 'include',
-              headers: {
-                'Accept-Language': i18n.language,
-                'Content-Type': 'application/json',
-              },
-              method: 'POST',
-            },
-          ).then((res) => res.json())
+          const { hasPublishPermission: canPublish, ...json } = (await res.json()) as {
+            hasPublishPermission?: boolean
+          } & SanitizedDocumentPermissions
 
           if (isCurrentRequest?.() === false) {
             return
@@ -107,7 +96,7 @@ export const useGetDocPermissions = ({
             }),
           )
 
-          setHasPublishPermission(publishedAccessJSON?.update)
+          setHasPublishPermission(Boolean(canPublish))
 
           return json
         }
