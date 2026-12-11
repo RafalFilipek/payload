@@ -17,6 +17,7 @@ import { buildGlobalModel } from './models/buildGlobalModel.js'
 import { buildSchema } from './models/buildSchema.js'
 import { createMongoSchemaBuildContext } from './models/schemaBuildContext.js'
 import { getBuildQueryPlugin } from './queries/getBuildQueryPlugin.js'
+import { addIndexWithinLimit } from './utilities/addIndexWithinLimit.js'
 import { getDBName } from './utilities/getDBName.js'
 
 export const init: Init = async function init(this: MongooseAdapter) {
@@ -74,15 +75,19 @@ export const init: Init = async function init(this: MongooseAdapter) {
         // reads only latest versions sorted by the collection's default sort (`-createdAt` without one,
         // as the adapter sorts): a partial index over latest versions serves it without reading and
         // sorting every latest version.
-        versionSchema.index({ createdAt: -1, latest: 1, parent: 1, updatedAt: -1 })
-        versionSchema.index({ createdAt: -1, parent: 1, updatedAt: -1 })
+        //
+        // MongoDB refuses a 65th index on a collection and Payload then does not start, so these are added
+        // only while the collection has room for them, most useful first (`addIndexWithinLimit`).
+        addIndexWithinLimit(versionSchema, { createdAt: -1, latest: 1, parent: 1, updatedAt: -1 })
+        addIndexWithinLimit(versionSchema, { createdAt: -1, parent: 1, updatedAt: -1 })
         if (collection.versions.drafts) {
           const defaultSort =
             typeof collection.defaultSort === 'string' && collection.defaultSort !== ''
               ? collection.defaultSort
               : '-createdAt'
           const descending = defaultSort.startsWith('-')
-          versionSchema.index(
+          addIndexWithinLimit(
+            versionSchema,
             {
               [`version.${descending ? defaultSort.slice(1) : defaultSort}`]: descending ? -1 : 1,
               createdAt: -1,
@@ -93,7 +98,7 @@ export const init: Init = async function init(this: MongooseAdapter) {
           // trash" (`version.deletedAt` missing or null). With this index MongoDB counts from the
           // index alone instead of reading every latest version.
           if (collection.trash) {
-            versionSchema.index({ latest: 1, 'version.deletedAt': 1 })
+            addIndexWithinLimit(versionSchema, { latest: 1, 'version.deletedAt': 1 })
           }
         }
 
