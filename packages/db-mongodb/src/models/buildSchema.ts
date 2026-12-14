@@ -45,6 +45,10 @@ import type { MongoSchemaBuildContext } from './schemaBuildContext.js'
 
 import { getBlockSchemaCacheKey } from './schemaBuildContext.js'
 
+// Digit: block schemas already attached to a place as they are (without Mongoose's copy). A cached
+// block schema is shared by every place of the block, so only its first place may take it uncopied.
+const attachedBlockSchemas = new WeakSet<Schema>()
+
 export type BuildSchemaOptions = {
   allowIDField?: boolean
   disableUnique?: boolean
@@ -406,17 +410,21 @@ const blocks: FieldSchemaGenerator<BlocksField> = (
       definition: block,
     })
 
-    // Digit: the block schema comes from the build context cache (one per block and variant), so
-    // Mongoose must not clone it for every place the block is used.
+    // Digit: the block schema comes from the build context cache (one per block and variant). Its
+    // first place takes it as it is; every other place gets its own copy, as Mongoose makes by
+    // default, so a change to one place's schema never reaches another (attachedBlockSchemas).
+    const attach = (path: string) => {
+      const clone = attachedBlockSchemas.has(blockSchema)
+      attachedBlockSchemas.add(blockSchema)
+      // @ts-expect-error Possible incorrect typing in mongoose types, this works
+      schema.path(path).discriminator(block.slug, blockSchema, { clone })
+    }
     if (fieldShouldBeLocalized({ field, parentIsLocalized }) && payload.config.localization) {
       payload.config.localization.localeCodes.forEach((localeCode) => {
-        const localePath = `${field.name}.${localeCode}`
-        // @ts-expect-error Possible incorrect typing in mongoose types, this works
-        schema.path(localePath).discriminator(block.slug, blockSchema, { clone: false })
+        attach(`${field.name}.${localeCode}`)
       })
     } else {
-      // @ts-expect-error Possible incorrect typing in mongoose types, this works
-      schema.path(field.name).discriminator(block.slug, blockSchema, { clone: false })
+      attach(field.name)
     }
   })
 }
