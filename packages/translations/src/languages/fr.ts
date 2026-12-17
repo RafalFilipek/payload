@@ -597,6 +597,7 @@ export const frTranslations: DefaultTranslationsObject = {
     yes: 'Oui',
   },
   hierarchy: {
+    allowedTypesDescription: 'Sélectionnez les types de collection que cet élément peut contenir',
     folderLocation: 'Emplacement du dossier',
     goTo: 'Aller à « {{name}} »',
     invalidParent: 'Choisissez un autre document parent. Ce choix créerait une boucle.',

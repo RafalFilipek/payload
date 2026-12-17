@@ -588,6 +588,7 @@ export const azTranslations: DefaultTranslationsObject = {
     yes: 'Bəli',
   },
   hierarchy: {
+    allowedTypesDescription: 'Bu elementin ehtiva edə biləcəyi kolleksiya növlərini seçin',
     folderLocation: 'Qovluğun yeri',
     goTo: '"{{name}}" -a keçin',
     invalidParent: 'Başqa üst sənəd seçin. Bu seçim dövrə yaradacaq.',

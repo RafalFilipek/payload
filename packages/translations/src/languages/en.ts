@@ -582,6 +582,7 @@ export const enTranslations = {
     yes: 'Yes',
   },
   hierarchy: {
+    allowedTypesDescription: 'Select the collection types this item can contain',
     folderLocation: 'Folder location',
     goTo: 'Go to "{{name}}"',
     invalidParent: 'Choose a different parent. This selection would create a loop.',

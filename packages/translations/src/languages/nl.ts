@@ -591,6 +591,7 @@ export const nlTranslations: DefaultTranslationsObject = {
     yes: 'Ja',
   },
   hierarchy: {
+    allowedTypesDescription: 'Selecteer de collectietypen die dit item kan bevatten',
     folderLocation: 'Maplocatie',
     goTo: 'Ga naar "{{name}}"',
     invalidParent: 'Kies een ander bovenliggend document. Deze keuze zou een lus veroorzaken.',

@@ -557,6 +557,7 @@ export const zhTranslations: DefaultTranslationsObject = {
     yes: '是的',
   },
   hierarchy: {
+    allowedTypesDescription: '选择此项目可以包含的集合类型',
     folderLocation: '文件夹位置',
     goTo: '前往“{{name}}”',
     invalidParent: '请选择其他父文档。此选择会形成循环。',

@@ -587,6 +587,7 @@ export const hyTranslations: DefaultTranslationsObject = {
     yes: 'Այո',
   },
   hierarchy: {
+    allowedTypesDescription: 'Ընտրեք հավաքածուների տեսակները, որոնք կարող է պարունակել այս տարրը',
     folderLocation: 'Պանակի տեղադրություն',
     goTo: 'Անցեք "{{name}}"',
     invalidParent: 'Ընտրեք մեկ այլ ծնող փաստաթուղթ։ Այս ընտրությունը կստեղծի փակ շղթա։',

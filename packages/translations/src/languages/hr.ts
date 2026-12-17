@@ -582,6 +582,7 @@ export const hrTranslations: DefaultTranslationsObject = {
     yes: 'Da',
   },
   hierarchy: {
+    allowedTypesDescription: 'Odaberite vrste kolekcija koje ova stavka može sadržavati',
     folderLocation: 'Lokacija mape',
     goTo: 'Idite na "{{name}}"',
     invalidParent: 'Odaberite drugi nadređeni dokument. Ovaj bi odabir stvorio petlju.',

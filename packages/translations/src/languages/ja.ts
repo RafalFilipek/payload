@@ -582,6 +582,7 @@ export const jaTranslations: DefaultTranslationsObject = {
     yes: 'はい',
   },
   hierarchy: {
+    allowedTypesDescription: 'この項目に含めることができるコレクションの種類を選択してください',
     folderLocation: 'フォルダーの場所',
     goTo: '「{{name}}」へ移動してください。',
     invalidParent: '別の親ドキュメントを選択してください。この選択では循環が発生します。',

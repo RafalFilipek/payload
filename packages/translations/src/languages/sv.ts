@@ -584,6 +584,7 @@ export const svTranslations: DefaultTranslationsObject = {
     yes: 'Ja',
   },
   hierarchy: {
+    allowedTypesDescription: 'Välj de samlingstyper som det här objektet kan innehålla',
     folderLocation: 'Mappens plats',
     goTo: 'Gå till "{{name}}"',
     invalidParent: 'Välj ett annat överordnat dokument. Det här valet skulle skapa en loop.',

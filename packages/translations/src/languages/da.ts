@@ -582,6 +582,7 @@ export const daTranslations: DefaultTranslationsObject = {
     yes: 'Ja',
   },
   hierarchy: {
+    allowedTypesDescription: 'Vælg de samlingstyper, dette element kan indeholde',
     folderLocation: 'Mappeplacering',
     goTo: 'Gå til "{{name}}"',
     invalidParent: 'Vælg et andet overordnet dokument. Dette valg ville skabe en løkke.',

@@ -562,6 +562,7 @@ export const thTranslations: DefaultTranslationsObject = {
     yes: 'ใช่',
   },
   hierarchy: {
+    allowedTypesDescription: 'เลือกประเภทคอลเลกชันที่รายการนี้สามารถมีได้',
     folderLocation: 'ตำแหน่งโฟลเดอร์',
     goTo: 'ไปที่ "{{name}}"',
     invalidParent: 'เลือกเอกสารแม่รายการอื่น การเลือกนี้จะทำให้เกิดวงวน',

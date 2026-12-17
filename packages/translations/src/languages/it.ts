@@ -590,6 +590,7 @@ export const itTranslations: DefaultTranslationsObject = {
     yes: 'Sì',
   },
   hierarchy: {
+    allowedTypesDescription: 'Seleziona i tipi di collezione che questo elemento può contenere',
     folderLocation: 'Posizione della cartella',
     goTo: 'Vai a "{{name}}"',
     invalidParent: 'Scegli un altro documento padre. Questa selezione creerebbe un ciclo.',

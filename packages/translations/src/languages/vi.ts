@@ -583,6 +583,7 @@ export const viTranslations: DefaultTranslationsObject = {
     yes: 'Có',
   },
   hierarchy: {
+    allowedTypesDescription: 'Chọn các loại bộ sưu tập mà mục này có thể chứa',
     folderLocation: 'Vị trí thư mục',
     goTo: 'Đi đến "{{name}}"',
     invalidParent: 'Chọn tài liệu cha khác. Lựa chọn này sẽ tạo ra vòng lặp.',

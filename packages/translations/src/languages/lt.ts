@@ -587,6 +587,7 @@ export const ltTranslations: DefaultTranslationsObject = {
     yes: 'Taip',
   },
   hierarchy: {
+    allowedTypesDescription: 'Pasirinkite kolekcijų tipus, kuriuos gali turėti šis elementas',
     folderLocation: 'Aplanko vieta',
     goTo: 'Eikite į "{{name}}"',
     invalidParent: 'Pasirinkite kitą pirminį dokumentą. Šis pasirinkimas sukurtų ciklą.',

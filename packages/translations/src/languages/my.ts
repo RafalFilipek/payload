@@ -571,6 +571,7 @@ export const myTranslations: DefaultTranslationsObject = {
     yes: 'ဟုတ်ကဲ့',
   },
   hierarchy: {
+    allowedTypesDescription: 'ဤအရာတွင် ပါဝင်နိုင်သော စုစည်းမှုအမျိုးအစားများကို ရွေးချယ်ပါ',
     folderLocation: 'ဖိုင်တွဲတည်နေရာ',
     goTo: '"{{name}}" သို့သွားပါ',
     invalidParent: 'အခြား မိခင်စာရွက်စာတမ်းကို ရွေးချယ်ပါ။ ဤရွေးချယ်မှုသည် စက်ဝန်းတစ်ခု ဖြစ်ပေါ်စေပါမည်။',

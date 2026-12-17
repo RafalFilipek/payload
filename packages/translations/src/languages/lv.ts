@@ -581,6 +581,7 @@ export const lvTranslations: DefaultTranslationsObject = {
     yes: 'Jā',
   },
   hierarchy: {
+    allowedTypesDescription: 'Izvēlieties kolekciju veidus, ko šis vienums var saturēt',
     folderLocation: 'Mapes atrašanās vieta',
     goTo: 'Dodieties uz "{{name}}"',
     invalidParent: 'Izvēlieties citu vecākdokumentu. Šī izvēle izveidotu ciklu.',

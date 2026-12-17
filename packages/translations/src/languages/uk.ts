@@ -578,6 +578,7 @@ export const ukTranslations: DefaultTranslationsObject = {
     yes: 'Так',
   },
   hierarchy: {
+    allowedTypesDescription: 'Виберіть типи колекцій, які може містити цей елемент',
     folderLocation: 'Розташування папки',
     goTo: 'Перейти до "{{name}}"',
     invalidParent: 'Виберіть інший батьківський документ. Цей вибір створить цикл.',

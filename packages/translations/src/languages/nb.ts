@@ -585,6 +585,7 @@ export const nbTranslations: DefaultTranslationsObject = {
     yes: 'Ja',
   },
   hierarchy: {
+    allowedTypesDescription: 'Velg samlingstypene dette elementet kan inneholde',
     folderLocation: 'Mappeplassering',
     goTo: 'Gå til "{{name}}"',
     invalidParent: 'Velg et annet overordnet dokument. Dette valget vil lage en løkke.',

@@ -589,6 +589,8 @@ export const roTranslations: DefaultTranslationsObject = {
     yes: 'Da',
   },
   hierarchy: {
+    allowedTypesDescription:
+      'Selectați tipurile de colecții pe care le poate conține acest element',
     folderLocation: 'Locația folderului',
     goTo: 'Mergi la "{{name}}"',
     invalidParent: 'Alegeți un alt document părinte. Această selecție ar crea o buclă.',

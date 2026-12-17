@@ -579,6 +579,7 @@ export const koTranslations: DefaultTranslationsObject = {
     yes: '네',
   },
   hierarchy: {
+    allowedTypesDescription: '이 항목에 포함할 수 있는 컬렉션 유형을 선택하세요',
     folderLocation: '폴더 위치',
     goTo: '"{{name}}"로 이동하십시오.',
     invalidParent: '다른 상위 문서를 선택하세요. 이 항목을 선택하면 순환이 발생합니다.',

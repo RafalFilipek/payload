@@ -579,6 +579,7 @@ export const skTranslations: DefaultTranslationsObject = {
     yes: 'Áno',
   },
   hierarchy: {
+    allowedTypesDescription: 'Vyberte typy kolekcií, ktoré môže táto položka obsahovať',
     folderLocation: 'Umiestnenie priečinka',
     goTo: 'Prejdite na "{{name}}"',
     invalidParent: 'Vyberte iný nadradený dokument. Tento výber by vytvoril cyklus.',

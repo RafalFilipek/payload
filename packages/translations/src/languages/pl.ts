@@ -582,6 +582,7 @@ export const plTranslations: DefaultTranslationsObject = {
     yes: 'Tak',
   },
   hierarchy: {
+    allowedTypesDescription: 'Wybierz typy kolekcji, które może zawierać ten element',
     folderLocation: 'Lokalizacja folderu',
     goTo: 'Przejdź do "{{name}}"',
     invalidParent: 'Wybierz inny dokument nadrzędny. Ten wybór utworzyłby cykl.',

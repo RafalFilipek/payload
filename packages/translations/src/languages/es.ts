@@ -591,6 +591,7 @@ export const esTranslations: DefaultTranslationsObject = {
     yes: 'Sí',
   },
   hierarchy: {
+    allowedTypesDescription: 'Selecciona los tipos de colección que puede contener este elemento',
     folderLocation: 'Ubicación de la carpeta',
     goTo: 'Ir a "{{name}}"',
     invalidParent: 'Elija otro documento principal. Esta selección crearía un ciclo.',

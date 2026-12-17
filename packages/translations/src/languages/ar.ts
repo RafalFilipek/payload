@@ -570,6 +570,7 @@ export const arTranslations: DefaultTranslationsObject = {
     yes: 'نعم',
   },
   hierarchy: {
+    allowedTypesDescription: 'اختر أنواع المجموعات التي يمكن أن يحتويها هذا العنصر',
     folderLocation: 'موقع المجلد',
     goTo: 'اذهب إلى "{{name}}"',
     invalidParent: 'اختر عنصرًا أبًا آخر. سيؤدي هذا الاختيار إلى إنشاء حلقة.',

@@ -580,6 +580,7 @@ export const isTranslations: DefaultTranslationsObject = {
     yes: 'Já',
   },
   hierarchy: {
+    allowedTypesDescription: 'Veldu þær tegundir safna sem þetta atriði getur innihaldið',
     folderLocation: 'Staðsetning möppu',
     goTo: 'Farðu á "{{name}}"',
     invalidParent: 'Veldu annað yfirskjal. Þetta val myndi mynda lykkju.',

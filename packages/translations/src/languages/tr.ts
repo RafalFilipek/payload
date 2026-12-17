@@ -589,6 +589,7 @@ export const trTranslations: DefaultTranslationsObject = {
     yes: 'Evet',
   },
   hierarchy: {
+    allowedTypesDescription: 'Bu öğenin içerebileceği koleksiyon türlerini seçin',
     folderLocation: 'Klasör konumu',
     goTo: '"{{name}}" öğesine gidin',
     invalidParent: 'Başka bir üst belge seçin. Bu seçim bir döngü oluşturur.',
